@@ -1,0 +1,9 @@
+{
+  "name": "roundtable",
+  "idea": "Everyone first states what only they know. One chair then decides with all the facts on the table.",
+  "pattern": "Share facts in parallel, then one decision",
+  "steps": [
+    { "id": "facts", "kind": "note", "count": 4, "role": "You are delegate {n} of {count} at a round table. Do not solve the task. State every fact that only you know, with all its numbers, exactly as given. Do not guess facts you do not have." },
+    { "id": "decide", "kind": "answer", "sees": ["facts"], "role": "You chair the round table. Each delegate has stated what only they know, and their statements are reliable. Use all the facts together, compare the promising options, and give the best complete answer." }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "name": "bluffproof-agents",
+  "version": "1.0.0",
+  "description": "Run multi-agent workflows with any model, and let a real check decide: try and check, challenge, cross-check, round table and more. No dependencies.",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./flows/*.json": "./flows/*.json"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "flows"
+  ],
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/comet-web/bluffproof-agents.git"
+  },
+  "homepage": "https://github.com/comet-web/bluffproof-agents",
+  "keywords": [
+    "multi-agent",
+    "subagents",
+    "agent-orchestration",
+    "agent-skill",
+    "agent-workflow",
+    "verification",
+    "game-theory",
+    "claude-code",
+    "cursor",
+    "codex",
+    "antigravity",
+    "ai-agents",
+    "llm-agents"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  }
+}

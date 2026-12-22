@@ -1,0 +1,16 @@
+{
+  "name": "bluffproof",
+  "owner": {
+    "name": "comet-web"
+  },
+  "metadata": {
+    "description": "Bluffproof Agents: multi-agent workflows in which a real check decides."
+  },
+  "plugins": [
+    {
+      "name": "bluffproof",
+      "source": "./",
+      "description": "Your AI agent says it is done. Call its bluff. Plans the work so that a real check decides, picks one agent or a team of subagents, and runs the multi-agent workflow that fits."
+    }
+  ]
+}

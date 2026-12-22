@@ -1,0 +1,94 @@
+<!doctype html><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#fff}
+  svg{display:block;font-family:"Segoe UI",system-ui,sans-serif}
+</style>
+<svg id="s" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+// Draws one frame of a recorded run. window.scene(data) sets it up, window.frame(t) draws time t.
+const C = { ink: '#191919', soft: '#666666', faint: '#9c9c9c', line: '#dcdcdc', card: '#f7f7f5', busy: '#257de0', wash: '#cce3fd', idle: '#efefef' }
+const svg = document.getElementById('s')
+const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))
+const text = (x, y, s, o = {}) => `<text x="${x}" y="${y}" font-size="${o.size ?? 14}" font-weight="${o.weight ?? 400}" fill="${o.fill ?? C.ink}" text-anchor="${o.anchor ?? 'start'}">${esc(s)}</text>`
+const ease = p => p < .5 ? 2 * p * p : 1 - (2 - 2 * p) ** 2 / 2
+const clamp = p => Math.max(0, Math.min(1, p))
+const TRAVEL = 1500   // how long a message is shown travelling, in recorded milliseconds
+
+function agent(x, y, r, label, state, t) {
+  const spin = (t / 1200 * 360) % 360, c = 2 * Math.PI * (r + 4)
+  return `<circle cx="${x}" cy="${y}" r="${r}" fill="${state === 'idle' ? C.idle : state === 'busy' ? C.wash : C.busy}"/>`
+    + (state === 'busy' ? `<circle cx="${x}" cy="${y}" r="${r + 4}" fill="none" stroke="${C.busy}" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="${c * .3} ${c * .7}" transform="rotate(${spin} ${x} ${y})"/>` : '')
+    + text(x, y + r * .36, label, { size: r * 1.02, weight: 600, anchor: 'middle', fill: state === 'done' ? '#fff' : state === 'busy' ? '#0e3d7e' : C.faint })
+}
+function wrap(s, max) {
+  const out = ['']
+  for (const w of s.split(/\s+/)) { if ((out.at(-1) + ' ' + w).trim().length > max) out.push(w); else out[out.length - 1] = (out.at(-1) + ' ' + w).trim() }
+  return out
+}
+
+const scenes = {
+  // data: { width, height, title, subtitle, columns: [{ name, note }], rows: [{ name, cells: [{ solved, of } or null] }] }
+  bars(d) {
+    const left = 214, top = 128, step = 32, W = (d.width - left - 24) / d.columns.length, bar = W - 74
+    return () => {
+      let o = text(24, 36, d.title, { size: 21, weight: 600 }) + text(24, 60, d.subtitle, { size: 14, fill: C.soft })
+      d.columns.forEach((c, i) => { const x = left + i * W; o += text(x, 96, c.name, { size: 15, weight: 600 }) + text(x, 114, c.note, { size: 12.5, fill: C.soft }) + `<line x1="${x}" y1="${top}" x2="${x}" y2="${top + d.rows.length * step}" stroke="${C.line}"/>` })
+      d.rows.forEach((r, k) => { const y = top + k * step + step / 2
+        o += text(left - 16, y + 5, r.name, { size: 14, anchor: 'end' })
+        r.cells.forEach((c, i) => { const x = left + i * W
+          if (!c) { o += text(x + 10, y + 5, 'not run', { size: 12.5, fill: C.faint }); return }
+          const w = bar * c.solved / c.of
+          if (w > 0) o += `<path d="M${x} ${y - 9}h${w - 4}a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-${w - 4}z" fill="${C.busy}"/>`
+          o += text(x + w + 10, y + 5, `${c.solved} of ${c.of}`, { size: 13.5, weight: c.solved ? 600 : 400, fill: c.solved ? C.ink : C.soft }) }) })
+      return o
+    }
+  },
+  // data: { width, height, title, subtitle, panels: [{ name, note, score, end, columns: [[{label,start,end}]] }] }
+  grid(d) {
+    const W = 236, H = 236, top = 74
+    return t => {
+      let o = text(20, 32, d.title, { size: 21, weight: 600 }) + text(20, 55, d.subtitle, { size: 14, fill: C.soft })
+      o += text(d.width - 20, 32, `${(Math.min(t, d.end) / 1000).toFixed(0)} s`, { size: 21, weight: 600, anchor: 'end' }) + text(d.width - 20, 55, 'recorded time', { size: 13, anchor: 'end', fill: C.soft })
+      d.panels.forEach((p, i) => {
+        const x = 14 + (i % 4) * W, y = top + Math.floor(i / 4) * H
+        o += `<rect x="${x}" y="${y}" width="${W - 12}" height="${H - 12}" rx="8" fill="${C.card}"/>` + text(x + 14, y + 25, p.name, { size: 15, weight: 600 })
+        if (p.legend) { p.legend.forEach((l, k) => { const yy = y + 56 + k * 34; o += (l.state ? agent(x + 28, yy, 11, 'A', l.state, t) : `<circle cx="${x + 28}" cy="${yy}" r="4.5" fill="${C.busy}"/>`) + text(x + 52, yy + 5, l.text, { size: 13, fill: C.soft }) }); wrap(p.note, 31).forEach((l, k) => o += text(x + 14, y + 158 + k * 17, l, { size: 12.5, fill: C.soft })); return }
+        const n = p.columns.length, gx = k => x + (W - 12) * (n === 1 ? .5 : (.17 + .66 * k / (n - 1))), gy = (k, m) => y + 106 + (k - (m - 1) / 2) * Math.min(33, 138 / m)
+        const r = p.columns.some(c => c.length > 5) ? 9 : 12
+        const at = p.columns.map((c, k) => c.map((a, j) => ({ ...a, x: gx(k), y: gy(j, c.length) })))
+        at.slice(1).forEach((c, k) => c.forEach(b => at[k].forEach(a => { o += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${C.line}" stroke-width="1"/>` })))
+        at.slice(1).forEach((c, k) => c.forEach(b => at[k].forEach(a => { const q = (t - b.start) / TRAVEL; if (q > 0 && q < 1) o += `<circle cx="${a.x + (b.x - a.x) * ease(q)}" cy="${a.y + (b.y - a.y) * ease(q)}" r="3.5" fill="${C.busy}"/>` })))
+        at.flat().forEach(a => o += agent(a.x, a.y, r, a.label, t < a.start ? 'idle' : t < a.end ? 'busy' : 'done', t))
+        const done = t >= p.end, by = y + H - 32
+        o += `<rect x="${x + 14}" y="${by}" width="128" height="6" rx="3" fill="${C.wash}"/>`
+        if (done) { const g = clamp((t - p.end) / 900); if (p.score > 0) o += `<rect x="${x + 14}" y="${by}" width="${Math.max(6, 128 * p.score * ease(g))}" height="6" rx="3" fill="${C.busy}"/>`; o += text(x + W - 28, by + 9, Math.round(p.score * 100), { size: 21, weight: 600, anchor: 'end' }) }
+        else o += text(x + W - 28, by + 8, t >= p.begin ? 'working' : 'waiting', { size: 12.5, anchor: 'end', fill: C.soft })
+      })
+      return o
+    }
+  },
+  // data: { title, subtitle, delegates: [{label,name,text,start,end}], chair: {label,text,start,end}, result, compare }
+  table(d) {
+    const cx = 480, cy = 292, spots = [[172, 156], [788, 156], [172, 428], [788, 428]]
+    return t => {
+      let o = text(24, 34, d.title, { size: 21, weight: 600 }) + text(24, 58, d.subtitle, { size: 14, fill: C.soft }) + text(936, 34, `${(Math.min(t, d.chair.end) / 1000).toFixed(0)} s`, { size: 21, weight: 600, anchor: 'end' }) + text(936, 58, 'recorded time', { size: 13, anchor: 'end', fill: C.soft })
+      let dots = ''
+      d.delegates.forEach((a, i) => { const [x, y] = spots[i], left = i % 2 === 0, ax = left ? x + 128 : x - 128
+        o += `<line x1="${ax}" y1="${y}" x2="${cx}" y2="${cy}" stroke="${C.line}"/>`
+        const q = (t - d.chair.start) / TRAVEL; if (q > 0 && q < 1) dots += `<circle cx="${ax + (cx - ax) * ease(q)}" cy="${y + (cy - 42 - y) * ease(q)}" r="6" fill="${C.busy}"/>` })
+      o += `<ellipse cx="${cx}" cy="${cy}" rx="150" ry="112" fill="${C.card}" stroke="${C.line}"/>` + dots
+      d.delegates.forEach((a, i) => { const [x, y] = spots[i], left = i % 2 === 0, ax = left ? x + 128 : x - 128, bx = left ? 24 : 688, state = t < a.start ? 'idle' : t < a.end ? 'busy' : 'done'
+        o += agent(ax, y, 20, a.label, state, t)
+        o += `<rect x="${bx}" y="${y - 62}" width="248" height="124" rx="8" fill="#fff" stroke="${C.line}"/>` + text(bx + 14, y - 38, a.name, { size: 14, weight: 600 })
+        if (state !== 'done') o += text(bx + 14, y - 14, 'writing down its numbers', { size: 13, fill: C.faint })
+        else a.lines.forEach((l, k) => { if (t - a.end > k * 260) o += text(bx + 14, y - 14 + k * 19, l, { size: 13.5, fill: C.soft }) }) })
+      const c = d.chair, state = t < c.start ? 'idle' : t < c.end ? 'busy' : 'done'
+      o += agent(cx, cy - 42, 24, c.label, state, t) + text(cx, cy + 14, state === 'idle' ? 'The chair waits for the facts' : state === 'busy' ? 'The chair compares the options' : 'The chair decides', { size: 14, weight: 600, anchor: 'middle' })
+      if (state === 'done') { o += text(cx, cy + 40, c.answer, { size: 15, anchor: 'middle' }) + text(cx, cy + 66, `Score ${d.result} of 100`, { size: 15, weight: 600, anchor: 'middle' })
+        o += text(cx, 526, d.compare, { size: 14, anchor: 'middle', fill: C.soft }) }
+      return o
+    }
+  }
+}
+window.scene = (kind, d) => { svg.setAttribute('width', d.width); svg.setAttribute('height', d.height); svg.setAttribute('viewBox', `0 0 ${d.width} ${d.height}`); const draw = scenes[kind](d); window.frame = t => { svg.innerHTML = `<rect width="100%" height="100%" fill="#fff"/>` + draw(t) } }
+</script>

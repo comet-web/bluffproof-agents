@@ -1,0 +1,165 @@
+{
+  "model": "claude-haiku-5-5, low effort, no tools",
+  "totalCalls": 96,
+  "totalTokens": 393839,
+  "totalUsd": 0.16,
+  "overall": {
+    "best": "technocracy",
+    "recommended": "hierarchy",
+    "cells": [
+      {
+        "flow": "autocracy",
+        "problems": 8,
+        "score": 0.783,
+        "gain": 0,
+        "gain95": [
+          0,
+          0
+        ],
+        "clearGain": false,
+        "clearLoss": false,
+        "wins": 0,
+        "losses": 0,
+        "calls": 1,
+        "tokens": 5437,
+        "seconds": 20.9,
+        "unreadable": 0
+      },
+      {
+        "flow": "hierarchy",
+        "problems": 8,
+        "score": 0.88,
+        "gain": 0.098,
+        "gain95": [
+          0.06,
+          0.15
+        ],
+        "clearGain": true,
+        "clearLoss": false,
+        "wins": 8,
+        "losses": 0,
+        "calls": 5,
+        "tokens": 16187,
+        "seconds": 33.4,
+        "unreadable": 0
+      },
+      {
+        "flow": "technocracy",
+        "problems": 8,
+        "score": 0.898,
+        "gain": 0.115,
+        "gain95": [
+          0.05,
+          0.19
+        ],
+        "clearGain": true,
+        "clearLoss": false,
+        "wins": 7,
+        "losses": 1,
+        "calls": 4,
+        "tokens": 18196,
+        "seconds": 47.9,
+        "unreadable": 0
+      },
+      {
+        "flow": "editor",
+        "problems": 8,
+        "score": 0.861,
+        "gain": 0.078,
+        "gain95": [
+          0.04,
+          0.11
+        ],
+        "clearGain": true,
+        "clearLoss": false,
+        "wins": 7,
+        "losses": 1,
+        "calls": 2,
+        "tokens": 9410,
+        "seconds": 32.8,
+        "unreadable": 0
+      }
+    ]
+  },
+  "byTask": {
+    "writing": {
+      "title": "Writing under strict rules",
+      "best": "technocracy",
+      "recommended": "hierarchy",
+      "cells": [
+        {
+          "flow": "autocracy",
+          "problems": 8,
+          "score": 0.783,
+          "gain": 0,
+          "gain95": [
+            0,
+            0
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 0,
+          "losses": 0,
+          "calls": 1,
+          "tokens": 5437,
+          "seconds": 20.9,
+          "unreadable": 0
+        },
+        {
+          "flow": "hierarchy",
+          "problems": 8,
+          "score": 0.88,
+          "gain": 0.098,
+          "gain95": [
+            0.06,
+            0.15
+          ],
+          "clearGain": true,
+          "clearLoss": false,
+          "wins": 8,
+          "losses": 0,
+          "calls": 5,
+          "tokens": 16187,
+          "seconds": 33.4,
+          "unreadable": 0
+        },
+        {
+          "flow": "technocracy",
+          "problems": 8,
+          "score": 0.898,
+          "gain": 0.115,
+          "gain95": [
+            0.05,
+            0.19
+          ],
+          "clearGain": true,
+          "clearLoss": false,
+          "wins": 7,
+          "losses": 1,
+          "calls": 4,
+          "tokens": 18196,
+          "seconds": 47.9,
+          "unreadable": 0
+        },
+        {
+          "flow": "editor",
+          "problems": 8,
+          "score": 0.861,
+          "gain": 0.078,
+          "gain95": [
+            0.04,
+            0.11
+          ],
+          "clearGain": true,
+          "clearLoss": false,
+          "wins": 7,
+          "losses": 1,
+          "calls": 2,
+          "tokens": 9410,
+          "seconds": 32.8,
+          "unreadable": 0
+        }
+      ]
+    }
+  }
+}

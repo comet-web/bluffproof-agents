@@ -1,0 +1,21 @@
+{
+  "name": "roundtable-no-trust",
+  "idea": "The round table without the sentence that tells the chair to trust the reports.",
+  "pattern": "Share facts in parallel, then one decision",
+  "steps": [
+    {
+      "id": "facts",
+      "kind": "note",
+      "count": 4,
+      "role": "You are delegate {n} of {count} at a round table. Do not solve the task. State every fact that only you know, with all its numbers, exactly as given. Do not guess facts you do not have."
+    },
+    {
+      "id": "decide",
+      "kind": "answer",
+      "sees": [
+        "facts"
+      ],
+      "role": "You chair the round table. Each delegate has stated what only they know. Use all the facts together, compare the promising options, and give the best complete answer."
+    }
+  ]
+}

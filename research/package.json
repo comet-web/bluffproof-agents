@@ -1,0 +1,13 @@
+{
+  "name": "bluffproof-agents-research",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test",
+    "benchmarks": "node src/fetch.mjs",
+    "experiment": "node src/run.mjs --seeds 1-5 --out results/my-run.jsonl --max-usd 1.6 --parallel 12",
+    "report": "node src/report.mjs",
+    "images": "node --experimental-websocket src/images/make.mjs"
+  }
+}

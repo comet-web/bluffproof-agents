@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Bluffproof Agents">
+  <rect x="44" y="44" width="424" height="424" rx="96" fill="#0c3b2e"/>
+  <g transform="rotate(-14 256 300)"><rect x="150" y="104" width="212" height="300" rx="26" fill="#a92a28" stroke="#f8f2e2" stroke-width="10"/></g>
+  <g transform="rotate(7 256 300)"><rect x="150" y="104" width="212" height="300" rx="26" fill="#f8f2e2"/>
+    <g transform="translate(171 166) scale(1.7)"><path fill="#14875a" d="M50 4C38 24 8 38 8 61c0 13 10 22 21 22 7 0 13-3 17-8-1 9-5 16-12 21h32c-7-5-11-12-12-21 4 5 10 8 17 8 11 0 21-9 21-22C92 38 62 24 50 4z"/><path d="M33 56l12 12 23-27" fill="none" stroke="#f8f2e2" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+</svg>

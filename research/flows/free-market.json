@@ -1,0 +1,9 @@
+{
+  "name": "free-market",
+  "idea": "Independent sellers compete and one buyer picks the best offer.",
+  "pattern": "Parallel answers and a single judge",
+  "steps": [
+    { "id": "offer", "kind": "answer", "count": 4, "role": "You are an independent seller competing with {count} others. Only the best solution gets paid. Solve the task your own way and make your working convincing." },
+    { "id": "purchase", "kind": "vote", "outsider": true, "sees": ["offer"], "role": "You are the buyer. The sellers want your money, so check their claims yourself. Buy the one offer that best solves the task." }
+  ]
+}

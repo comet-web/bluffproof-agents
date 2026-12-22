@@ -1,0 +1,8 @@
+{
+  "name": "communism",
+  "idea": "No leader. One shared draft belongs to everyone, and each member improves it in turn.",
+  "pattern": "Shared draft passed around",
+  "steps": [
+    { "id": "draft", "kind": "answer", "count": 4, "relay": true, "role": "You are member {n} of a commune of {count} equals. Nobody is in charge and the work belongs to everyone. If there is a shared draft, check it, fix its mistakes, keep the facts others added, and add what you know. If not, start one. Always give a complete answer." }
+  ]
+}

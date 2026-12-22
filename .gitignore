@@ -1,0 +1,5 @@
+node_modules/
+research/data/
+research/results/my-run*
+research/results/quick*
+images/source/stills/

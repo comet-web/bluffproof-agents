@@ -1,0 +1,52 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "bluffproof",
+  "version": "1.0.0",
+  "description": "Your AI agent says it is done. Call its bluff. Plans the work so that a real check decides, picks one agent or a team of subagents, and runs the multi-agent workflow that fits.",
+  "author": {
+    "name": "comet-web",
+    "url": "https://github.com/comet-web"
+  },
+  "homepage": "https://github.com/comet-web/bluffproof-agents",
+  "repository": "https://github.com/comet-web/bluffproof-agents",
+  "license": "MIT",
+  "keywords": [
+    "multi-agent",
+    "subagents",
+    "agent-orchestration",
+    "agent-skill",
+    "agent-workflow",
+    "verification",
+    "game-theory",
+    "claude-code",
+    "cursor",
+    "codex",
+    "antigravity",
+    "ai-agents",
+    "llm-agents"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Bluffproof Agents",
+        "shortDescription": "Plan agent work so that a real check decides",
+        "longDescription": "Your AI agent says it is done. Call its bluff. Plans the work so that a real check decides, picks one agent or a team of subagents, and runs the multi-agent workflow that fits.",
+        "developerName": "comet-web",
+        "category": "Productivity",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://github.com/comet-web/bluffproof-agents",
+        "defaultPrompt": [
+          "Plan how agents should build my booking website",
+          "My agent says it is done, but it is not. What should I change?",
+          "How many subagents do I need to migrate this codebase?"
+        ],
+        "brandColor": "#14875A",
+        "composerIcon": "./images/logo.svg",
+        "logo": "./images/logo.svg"
+      }
+    }
+  }
+}

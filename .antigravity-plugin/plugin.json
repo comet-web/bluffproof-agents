@@ -1,0 +1,35 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "bluffproof",
+  "displayName": "Bluffproof Agents",
+  "version": "1.0.0",
+  "description": "Your AI agent says it is done. Call its bluff. Plans the work so that a real check decides, picks one agent or a team of subagents, and runs the multi-agent workflow that fits.",
+  "author": {
+    "name": "comet-web",
+    "url": "https://github.com/comet-web"
+  },
+  "homepage": "https://github.com/comet-web/bluffproof-agents",
+  "repository": "https://github.com/comet-web/bluffproof-agents",
+  "license": "MIT",
+  "keywords": [
+    "multi-agent",
+    "subagents",
+    "agent-orchestration",
+    "agent-skill",
+    "agent-workflow",
+    "verification",
+    "game-theory",
+    "claude-code",
+    "cursor",
+    "codex",
+    "antigravity",
+    "ai-agents",
+    "llm-agents"
+  ],
+  "logo": "images/logo.svg",
+  "suggestedPrompts": [
+    "Plan how agents should build my booking website",
+    "My agent says it is done, but it is not. What should I change?",
+    "How many subagents do I need to migrate this codebase?"
+  ]
+}

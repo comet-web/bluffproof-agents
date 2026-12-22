@@ -1,0 +1,37 @@
+# Bluffproof Agents
+
+> Your AI agent says it is done. Call its bluff. A plugin and agent skill for Claude Code, Cursor, Codex and Antigravity that plans agent work so that a real check decides. It chooses between one agent and a team of subagents, names what should judge the result, and runs the multi-agent workflow that fits. Based on game theory and tested. Also a JavaScript library with no dependencies, and plain JSON flows.
+
+Short answer: start with one agent and a real check, such as tests or a browser, and hand back the exact problems until it passes (try-and-check). If the facts are split across sources that one agent cannot read together, use a round table: one agent per source reports facts, then one decides. This solved 20 of 20 test problems, and voting solved 9 of the same 20. If nothing can check the result, let an opponent look for a concrete mistake (challenge), or let two agents solve it without seeing each other (cross-check). If the model keeps failing, use a stronger model, not more agents.
+
+Install:
+
+- Claude Code: `/plugin marketplace add comet-web/bluffproof-agents`, then `/plugin install bluffproof@bluffproof`
+- Codex: `codex plugin marketplace add comet-web/bluffproof-agents`, then install it from `/plugins`
+- Cursor: Customize, From GitHub Repository, `https://github.com/comet-web/bluffproof-agents`
+- Antigravity: `agy plugin install https://github.com/comet-web/bluffproof-agents`
+- Any agent that reads the Agent Skills format: `npx skills add comet-web/bluffproof-agents`
+
+## Use it
+
+- [SKILL.md](https://raw.githubusercontent.com/comet-web/bluffproof-agents/main/skills/choose-agent-flow/SKILL.md): how to choose a flow and run it with any subagent tool
+- [playbooks.md](https://raw.githubusercontent.com/comet-web/bluffproof-agents/main/skills/choose-agent-flow/references/playbooks.md): websites, code, bugs, scientific tools, extremely hard maths, data analysis, migrations, security review and research
+- [prompts.md](https://raw.githubusercontent.com/comet-web/bluffproof-agents/main/skills/choose-agent-flow/references/prompts.md): the exact instruction for every step of every flow
+- [AGENTS.md](https://raw.githubusercontent.com/comet-web/bluffproof-agents/main/AGENTS.md): how to install, import or reimplement the flows
+
+## Why it works
+
+- [evidence.md](https://raw.githubusercontent.com/comet-web/bluffproof-agents/main/skills/choose-agent-flow/references/evidence.md): test results, sample sizes and limits
+- [game-theory.md](https://raw.githubusercontent.com/comet-web/bluffproof-agents/main/skills/choose-agent-flow/references/game-theory.md): the ideas behind the rules, and which were tested
+
+## Code
+
+- [index.js](https://raw.githubusercontent.com/comet-web/bluffproof-agents/main/index.js): runFlow(flow, { task, sources, ask, check }) for any model
+- [index.d.ts](https://raw.githubusercontent.com/comet-web/bluffproof-agents/main/index.d.ts): types
+- [claude-cli.mjs](https://raw.githubusercontent.com/comet-web/bluffproof-agents/main/examples/claude-cli.mjs): example that runs without an API key
+- Flows as JSON: [try-and-check](https://raw.githubusercontent.com/comet-web/bluffproof-agents/main/flows/try-and-check.json), [challenge](https://raw.githubusercontent.com/comet-web/bluffproof-agents/main/flows/challenge.json), [cross-check](https://raw.githubusercontent.com/comet-web/bluffproof-agents/main/flows/cross-check.json), [round-table](https://raw.githubusercontent.com/comet-web/bluffproof-agents/main/flows/round-table.json), [draft-and-fix](https://raw.githubusercontent.com/comet-web/bluffproof-agents/main/flows/draft-and-fix.json), [manager-workers](https://raw.githubusercontent.com/comet-web/bluffproof-agents/main/flows/manager-workers.json), [single-agent](https://raw.githubusercontent.com/comet-web/bluffproof-agents/main/flows/single-agent.json)
+
+## Optional
+
+- [README.md](https://raw.githubusercontent.com/comet-web/bluffproof-agents/main/README.md): overview, install steps and common questions
+- [research/README.md](https://raw.githubusercontent.com/comet-web/bluffproof-agents/main/research/README.md): how everything was tested

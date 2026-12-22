@@ -1,0 +1,10 @@
+{
+  "name": "technocracy",
+  "idea": "Specialists draft, audit and recheck, and evidence decides.",
+  "pattern": "Draft, independent checks, revision",
+  "steps": [
+    { "id": "draft", "kind": "answer", "role": "You are the expert solver. Produce the best first solution." },
+    { "id": "audit", "kind": "note", "count": 2, "member": 2, "sees": ["draft"], "role": "You are expert auditor {n} of 2. Auditor 1 tests the draft against every rule, one by one. Auditor 2 redoes the hardest parts from scratch and compares. Do only your own part. List concrete errors with corrections, and any fact only you know." },
+    { "id": "decide", "kind": "answer", "member": 4, "sees": ["draft", "audit"], "role": "You are the chief scientist. Accept only corrections that hold up when you check them. Give the final answer." }
+  ]
+}

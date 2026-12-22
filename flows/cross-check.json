@@ -1,0 +1,11 @@
+{
+  "name": "cross-check",
+  "idea": "Two agents solve the same task without seeing each other. Where they differ, a third works out exactly which one is right.",
+  "use_when": "There is one right answer, nothing can check it, and a wrong answer is costly: a calculation, a derivation, scientific code.",
+  "avoid_when": "The facts are split between agents (use round-table), or a real check exists (use try-and-check).",
+  "agent_calls": "3",
+  "steps": [
+    { "id": "solve", "kind": "answer", "count": 2, "role": "You are solver {n} of {count}. Another solver works on the same task, and you cannot see each other. Solve the task completely on your own." },
+    { "id": "settle", "kind": "answer", "sees": ["solve"], "role": "Two solvers worked separately. If their answers differ, find the first point where they part, and work that point out yourself from the task. Do not split the difference, and do not prefer the one that sounds more certain. If they agree, test the answer once in a different way. Give the complete final answer." }
+  ]
+}

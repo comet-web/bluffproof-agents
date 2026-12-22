@@ -1,0 +1,12 @@
+{
+  "name": "manager-workers",
+  "idea": "A manager splits the work, three workers do their parts at the same time, and the manager checks and combines them.",
+  "use_when": "The output must follow many strict rules, and the work also splits into parts that do not depend on each other.",
+  "avoid_when": "Workers hold facts the manager does not know about (use round-table), or draft-and-fix is enough.",
+  "agent_calls": "5",
+  "steps": [
+    { "id": "orders", "kind": "note", "role": "You are the manager of three workers. Do not solve the task yourself. Split it into three short assignments labelled WORKER 1, WORKER 2 and WORKER 3. The workers work at the same time and cannot see each other, so make each assignment independent. Pass on any fact they need." },
+    { "id": "report", "kind": "note", "count": 3, "sees": ["orders"], "role": "You are worker {n} of 3. The workers work at the same time, so do not wait for the others. Do only the assignment your manager gave to WORKER {n}, and report your findings, including any fact only you know." },
+    { "id": "decide", "kind": "answer", "sees": ["orders", "report"], "role": "You are the manager. Check the reports from your workers against every rule, then give the complete final answer." }
+  ]
+}

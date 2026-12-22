@@ -1,0 +1,8 @@
+{
+  "name": "all-facts",
+  "idea": "One agent is given every private fact. No team can know more than this.",
+  "pattern": "Single agent with full information",
+  "steps": [
+    { "id": "decide", "kind": "answer", "allFacts": true, "role": "You decide alone, and you have been given everything that every team member knows. Solve the task." }
+  ]
+}

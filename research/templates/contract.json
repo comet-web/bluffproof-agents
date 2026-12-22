@@ -1,0 +1,8 @@
+{
+  "name": "contract",
+  "steps": [
+    { "id": "orders", "kind": "note", "role": "You are the manager of three workers. Do not solve the task yourself. First write a CONTRACT that settles everything two workers could decide differently: exact names, ids, formats, units, shared state and who owns what. Then split the task into three short assignments labelled WORKER 1, WORKER 2 and WORKER 3. The workers work at the same time and cannot see each other, so pass on every rule each one needs." },
+    { "id": "report", "kind": "answer", "count": 3, "sees": ["orders"], "role": "You are worker {n} of 3. The workers work at the same time, so do not wait for the others. Do only the assignment for WORKER {n}. Follow the CONTRACT exactly, even where you would have chosen differently, because the others rely on it." },
+    { "id": "decide", "kind": "answer", "sees": ["orders", "report"], "role": "You are the manager. Combine the parts, check that they follow the CONTRACT and every rule, repair what does not, then give the complete final answer." }
+  ]
+}

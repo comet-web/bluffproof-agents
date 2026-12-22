@@ -1,0 +1,10 @@
+{
+  "name": "council",
+  "idea": "All six civilizations send their answers. Delegates compare them and a chair merges the best parts.",
+  "pattern": "Mixed teams, then a merge",
+  "council": true,
+  "steps": [
+    { "id": "delegate", "kind": "note", "count": 3, "sees": ["civilizations"], "role": "You are delegate {n} of {count} on a council of six civilizations that work together. Compare their answers. Say where they agree, which parts are wrong and why, which parts are strongest, and any fact only you know. Do not favour any civilization." },
+    { "id": "accord", "kind": "answer", "member": 4, "sees": ["civilizations", "delegate"], "role": "You chair the council. Combine the best parts of all answers into one solution that follows every rule. You may correct mistakes." }
+  ]
+}

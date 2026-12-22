@@ -1,0 +1,165 @@
+{
+  "model": "claude-haiku-5-5, low effort, no tools",
+  "totalCalls": 88,
+  "totalTokens": 172700,
+  "totalUsd": 0.05,
+  "overall": {
+    "best": "all-facts",
+    "recommended": "all-facts",
+    "cells": [
+      {
+        "flow": "autocracy",
+        "problems": 8,
+        "score": 0.305,
+        "gain": 0,
+        "gain95": [
+          0,
+          0
+        ],
+        "clearGain": false,
+        "clearLoss": false,
+        "wins": 0,
+        "losses": 0,
+        "calls": 1,
+        "tokens": 1430,
+        "seconds": 4.4,
+        "unreadable": 0
+      },
+      {
+        "flow": "technocracy",
+        "problems": 8,
+        "score": 0.933,
+        "gain": 0.628,
+        "gain95": [
+          0.34,
+          0.88
+        ],
+        "clearGain": true,
+        "clearLoss": false,
+        "wins": 8,
+        "losses": 0,
+        "calls": 4,
+        "tokens": 9435,
+        "seconds": 21.8,
+        "unreadable": 0
+      },
+      {
+        "flow": "roundtable",
+        "problems": 8,
+        "score": 0.996,
+        "gain": 0.691,
+        "gain95": [
+          0.39,
+          0.91
+        ],
+        "clearGain": true,
+        "clearLoss": false,
+        "wins": 8,
+        "losses": 0,
+        "calls": 5,
+        "tokens": 7819,
+        "seconds": 12.6,
+        "unreadable": 0
+      },
+      {
+        "flow": "all-facts",
+        "problems": 8,
+        "score": 0.997,
+        "gain": 0.692,
+        "gain95": [
+          0.39,
+          0.91
+        ],
+        "clearGain": true,
+        "clearLoss": false,
+        "wins": 8,
+        "losses": 0,
+        "calls": 1,
+        "tokens": 2904,
+        "seconds": 9.2,
+        "unreadable": 0
+      }
+    ]
+  },
+  "byTask": {
+    "negotiation": {
+      "title": "Negotiation with private facts",
+      "best": "all-facts",
+      "recommended": "all-facts",
+      "cells": [
+        {
+          "flow": "autocracy",
+          "problems": 8,
+          "score": 0.305,
+          "gain": 0,
+          "gain95": [
+            0,
+            0
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 0,
+          "losses": 0,
+          "calls": 1,
+          "tokens": 1430,
+          "seconds": 4.4,
+          "unreadable": 0
+        },
+        {
+          "flow": "technocracy",
+          "problems": 8,
+          "score": 0.933,
+          "gain": 0.628,
+          "gain95": [
+            0.34,
+            0.88
+          ],
+          "clearGain": true,
+          "clearLoss": false,
+          "wins": 8,
+          "losses": 0,
+          "calls": 4,
+          "tokens": 9435,
+          "seconds": 21.8,
+          "unreadable": 0
+        },
+        {
+          "flow": "roundtable",
+          "problems": 8,
+          "score": 0.996,
+          "gain": 0.691,
+          "gain95": [
+            0.39,
+            0.91
+          ],
+          "clearGain": true,
+          "clearLoss": false,
+          "wins": 8,
+          "losses": 0,
+          "calls": 5,
+          "tokens": 7819,
+          "seconds": 12.6,
+          "unreadable": 0
+        },
+        {
+          "flow": "all-facts",
+          "problems": 8,
+          "score": 0.997,
+          "gain": 0.692,
+          "gain95": [
+            0.39,
+            0.91
+          ],
+          "clearGain": true,
+          "clearLoss": false,
+          "wins": 8,
+          "losses": 0,
+          "calls": 1,
+          "tokens": 2904,
+          "seconds": 9.2,
+          "unreadable": 0
+        }
+      ]
+    }
+  }
+}

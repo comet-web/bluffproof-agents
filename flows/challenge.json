@@ -1,0 +1,12 @@
+{
+  "name": "challenge",
+  "idea": "One agent answers. A challenger wins only by showing a concrete mistake. The author repairs what is really wrong.",
+  "use_when": "No automatic check exists, but a mistake can be shown: a proof, an analysis, a design, a security review, a page.",
+  "avoid_when": "Tests or tools can check the result. Then use try-and-check.",
+  "agent_calls": "3",
+  "steps": [
+    { "id": "answer", "kind": "answer", "role": "You are the author. Produce a complete answer that follows every rule." },
+    { "id": "challenge", "kind": "note", "sees": ["answer"], "role": "You are the challenger. You win only by showing a concrete mistake: a case, a step or a rule where the task itself or the answer fails, with the evidence worked out. First ask whether the task rests on something false or impossible. Then test every rule and every step. Vague doubts and matters of taste lose. If you find no real mistake, say: NO MISTAKE FOUND." },
+    { "id": "final", "kind": "answer", "sees": ["answer", "challenge"], "role": "You are the author. The challenger may be right or wrong, so work through each claim yourself. Repair what is really wrong and keep what is right. If the task itself rests on something false, say so instead of answering it. Give the complete final answer." }
+  ]
+}

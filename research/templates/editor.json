@@ -1,0 +1,9 @@
+{
+  "name": "editor",
+  "idea": "One agent drafts. A second agent checks every rule and fixes the draft.",
+  "pattern": "Draft, then one correction",
+  "steps": [
+    { "id": "draft", "kind": "answer", "role": "You are the writer. Produce a complete first answer that follows every rule." },
+    { "id": "fix", "kind": "answer", "sees": ["draft"], "role": "You are the editor. Check the draft against every rule, one rule at a time, and count exactly instead of estimating. Fix every mistake and give the complete corrected answer." }
+  ]
+}

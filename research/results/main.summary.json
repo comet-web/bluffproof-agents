@@ -1,0 +1,805 @@
+{
+  "model": "claude-haiku-5-5, low effort, no tools",
+  "totalCalls": 775,
+  "totalTokens": 3066329,
+  "totalUsd": 1.1,
+  "overall": {
+    "best": "council",
+    "recommended": "council",
+    "cells": [
+      {
+        "flow": "autocracy",
+        "problems": 25,
+        "score": 0.842,
+        "gain": 0,
+        "gain95": [
+          0,
+          0
+        ],
+        "clearGain": false,
+        "clearLoss": false,
+        "wins": 0,
+        "losses": 0,
+        "calls": 1,
+        "tokens": 3641,
+        "seconds": 11.2,
+        "unreadable": 0
+      },
+      {
+        "flow": "hierarchy",
+        "problems": 25,
+        "score": 0.842,
+        "gain": 0,
+        "gain95": [
+          -0.07,
+          0.08
+        ],
+        "clearGain": false,
+        "clearLoss": false,
+        "wins": 8,
+        "losses": 6,
+        "calls": 5,
+        "tokens": 16467,
+        "seconds": 26.6,
+        "unreadable": 0
+      },
+      {
+        "flow": "democracy",
+        "problems": 25,
+        "score": 0.845,
+        "gain": 0.004,
+        "gain95": [
+          -0.02,
+          0.02
+        ],
+        "clearGain": false,
+        "clearLoss": false,
+        "wins": 7,
+        "losses": 3,
+        "calls": 8,
+        "tokens": 30383,
+        "seconds": 24.3,
+        "unreadable": 0
+      },
+      {
+        "flow": "communism",
+        "problems": 25,
+        "score": 0.818,
+        "gain": -0.023,
+        "gain95": [
+          -0.08,
+          0.03
+        ],
+        "clearGain": false,
+        "clearLoss": false,
+        "wins": 5,
+        "losses": 5,
+        "calls": 4,
+        "tokens": 15002,
+        "seconds": 42.2,
+        "unreadable": 0
+      },
+      {
+        "flow": "free-market",
+        "problems": 25,
+        "score": 0.837,
+        "gain": -0.005,
+        "gain95": [
+          -0.07,
+          0.07
+        ],
+        "clearGain": false,
+        "clearLoss": false,
+        "wins": 5,
+        "losses": 6,
+        "calls": 5,
+        "tokens": 19305,
+        "seconds": 23.2,
+        "unreadable": 0
+      },
+      {
+        "flow": "technocracy",
+        "problems": 25,
+        "score": 0.929,
+        "gain": 0.087,
+        "gain95": [
+          -0.01,
+          0.22
+        ],
+        "clearGain": false,
+        "clearLoss": false,
+        "wins": 7,
+        "losses": 5,
+        "calls": 4,
+        "tokens": 15366,
+        "seconds": 32.8,
+        "unreadable": 0
+      },
+      {
+        "flow": "council",
+        "problems": 25,
+        "score": 0.964,
+        "gain": 0.122,
+        "gain95": [
+          0.03,
+          0.25
+        ],
+        "clearGain": true,
+        "clearLoss": false,
+        "wins": 10,
+        "losses": 2,
+        "calls": 31,
+        "tokens": 122653,
+        "seconds": 68.8,
+        "unreadable": 0
+      }
+    ]
+  },
+  "byTask": {
+    "planning": {
+      "title": "Planning under limits",
+      "best": "free-market",
+      "recommended": "autocracy",
+      "cells": [
+        {
+          "flow": "autocracy",
+          "problems": 5,
+          "score": 0.972,
+          "gain": 0,
+          "gain95": [
+            0,
+            0
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 0,
+          "losses": 0,
+          "calls": 1,
+          "tokens": 3829,
+          "seconds": 13.3,
+          "unreadable": 0
+        },
+        {
+          "flow": "hierarchy",
+          "problems": 5,
+          "score": 0.991,
+          "gain": 0.018,
+          "gain95": [
+            0,
+            0.04
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 2,
+          "losses": 0,
+          "calls": 5,
+          "tokens": 21048,
+          "seconds": 32.8,
+          "unreadable": 0
+        },
+        {
+          "flow": "democracy",
+          "problems": 5,
+          "score": 0.991,
+          "gain": 0.018,
+          "gain95": [
+            0,
+            0.04
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 2,
+          "losses": 0,
+          "calls": 8,
+          "tokens": 24637,
+          "seconds": 22.1,
+          "unreadable": 0
+        },
+        {
+          "flow": "communism",
+          "problems": 5,
+          "score": 0.981,
+          "gain": 0.009,
+          "gain95": [
+            0,
+            0.03
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 1,
+          "losses": 0,
+          "calls": 4,
+          "tokens": 13063,
+          "seconds": 40.3,
+          "unreadable": 0
+        },
+        {
+          "flow": "free-market",
+          "problems": 5,
+          "score": 0.991,
+          "gain": 0.018,
+          "gain95": [
+            0,
+            0.04
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 2,
+          "losses": 0,
+          "calls": 5,
+          "tokens": 20004,
+          "seconds": 27.4,
+          "unreadable": 0
+        },
+        {
+          "flow": "technocracy",
+          "problems": 5,
+          "score": 0.966,
+          "gain": -0.007,
+          "gain95": [
+            -0.02,
+            0
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 0,
+          "losses": 1,
+          "calls": 4,
+          "tokens": 14147,
+          "seconds": 34.7,
+          "unreadable": 0
+        },
+        {
+          "flow": "council",
+          "problems": 5,
+          "score": 0.991,
+          "gain": 0.018,
+          "gain95": [
+            0,
+            0.04
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 2,
+          "losses": 0,
+          "calls": 31,
+          "tokens": 112715,
+          "seconds": 57.6,
+          "unreadable": 0
+        }
+      ]
+    },
+    "auditing": {
+      "title": "Auditing a long list",
+      "best": "autocracy",
+      "recommended": "autocracy",
+      "cells": [
+        {
+          "flow": "autocracy",
+          "problems": 5,
+          "score": 1,
+          "gain": 0,
+          "gain95": [
+            0,
+            0
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 0,
+          "losses": 0,
+          "calls": 1,
+          "tokens": 5027,
+          "seconds": 10.7,
+          "unreadable": 0
+        },
+        {
+          "flow": "hierarchy",
+          "problems": 5,
+          "score": 0.99,
+          "gain": -0.01,
+          "gain95": [
+            -0.03,
+            0
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 0,
+          "losses": 1,
+          "calls": 5,
+          "tokens": 22264,
+          "seconds": 28.8,
+          "unreadable": 0
+        },
+        {
+          "flow": "democracy",
+          "problems": 5,
+          "score": 1,
+          "gain": 0,
+          "gain95": [
+            0,
+            0
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 0,
+          "losses": 0,
+          "calls": 8,
+          "tokens": 42300,
+          "seconds": 24.1,
+          "unreadable": 0
+        },
+        {
+          "flow": "communism",
+          "problems": 5,
+          "score": 1,
+          "gain": 0,
+          "gain95": [
+            0,
+            0
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 0,
+          "losses": 0,
+          "calls": 4,
+          "tokens": 22218,
+          "seconds": 50.7,
+          "unreadable": 0
+        },
+        {
+          "flow": "free-market",
+          "problems": 5,
+          "score": 1,
+          "gain": 0,
+          "gain95": [
+            0,
+            0
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 0,
+          "losses": 0,
+          "calls": 5,
+          "tokens": 26906,
+          "seconds": 23.8,
+          "unreadable": 0
+        },
+        {
+          "flow": "technocracy",
+          "problems": 5,
+          "score": 1,
+          "gain": 0,
+          "gain95": [
+            0,
+            0
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 0,
+          "losses": 0,
+          "calls": 4,
+          "tokens": 24008,
+          "seconds": 40.5,
+          "unreadable": 0
+        },
+        {
+          "flow": "council",
+          "problems": 5,
+          "score": 1,
+          "gain": 0,
+          "gain95": [
+            0,
+            0
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 0,
+          "losses": 0,
+          "calls": 31,
+          "tokens": 169195,
+          "seconds": 76,
+          "unreadable": 0
+        }
+      ]
+    },
+    "negotiation": {
+      "title": "Negotiation with private facts",
+      "best": "council",
+      "recommended": "council",
+      "cells": [
+        {
+          "flow": "autocracy",
+          "problems": 5,
+          "score": 0.494,
+          "gain": 0,
+          "gain95": [
+            0,
+            0
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 0,
+          "losses": 0,
+          "calls": 1,
+          "tokens": 1420,
+          "seconds": 3.8,
+          "unreadable": 0
+        },
+        {
+          "flow": "hierarchy",
+          "problems": 5,
+          "score": 0.492,
+          "gain": -0.002,
+          "gain95": [
+            -0.34,
+            0.4
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 2,
+          "losses": 2,
+          "calls": 5,
+          "tokens": 10752,
+          "seconds": 16.8,
+          "unreadable": 0
+        },
+        {
+          "flow": "democracy",
+          "problems": 5,
+          "score": 0.505,
+          "gain": 0.011,
+          "gain95": [
+            0,
+            0.03
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 2,
+          "losses": 0,
+          "calls": 8,
+          "tokens": 16256,
+          "seconds": 11.5,
+          "unreadable": 0
+        },
+        {
+          "flow": "communism",
+          "problems": 5,
+          "score": 0.354,
+          "gain": -0.14,
+          "gain95": [
+            -0.37,
+            0.03
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 1,
+          "losses": 2,
+          "calls": 4,
+          "tokens": 7461,
+          "seconds": 19.1,
+          "unreadable": 0
+        },
+        {
+          "flow": "free-market",
+          "problems": 5,
+          "score": 0.515,
+          "gain": 0.021,
+          "gain95": [
+            -0.34,
+            0.41
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 1,
+          "losses": 2,
+          "calls": 5,
+          "tokens": 8368,
+          "seconds": 10.2,
+          "unreadable": 0
+        },
+        {
+          "flow": "technocracy",
+          "problems": 5,
+          "score": 0.91,
+          "gain": 0.416,
+          "gain95": [
+            -0.05,
+            0.88
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 3,
+          "losses": 2,
+          "calls": 4,
+          "tokens": 8786,
+          "seconds": 18.6,
+          "unreadable": 0
+        },
+        {
+          "flow": "council",
+          "problems": 5,
+          "score": 1,
+          "gain": 0.506,
+          "gain95": [
+            0.13,
+            0.89
+          ],
+          "clearGain": true,
+          "clearLoss": false,
+          "wins": 5,
+          "losses": 0,
+          "calls": 31,
+          "tokens": 70523,
+          "seconds": 42.6,
+          "unreadable": 0
+        }
+      ]
+    },
+    "reasoning": {
+      "title": "Exact reasoning",
+      "best": "autocracy",
+      "recommended": "autocracy",
+      "cells": [
+        {
+          "flow": "autocracy",
+          "problems": 5,
+          "score": 0.933,
+          "gain": 0,
+          "gain95": [
+            0,
+            0
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 0,
+          "losses": 0,
+          "calls": 1,
+          "tokens": 2850,
+          "seconds": 8.6,
+          "unreadable": 0
+        },
+        {
+          "flow": "hierarchy",
+          "problems": 5,
+          "score": 0.833,
+          "gain": -0.1,
+          "gain95": [
+            -0.17,
+            -0.03
+          ],
+          "clearGain": false,
+          "clearLoss": true,
+          "wins": 0,
+          "losses": 3,
+          "calls": 5,
+          "tokens": 12396,
+          "seconds": 20.9,
+          "unreadable": 0
+        },
+        {
+          "flow": "democracy",
+          "problems": 5,
+          "score": 0.9,
+          "gain": -0.033,
+          "gain95": [
+            -0.1,
+            0
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 0,
+          "losses": 1,
+          "calls": 8,
+          "tokens": 28094,
+          "seconds": 22.4,
+          "unreadable": 0
+        },
+        {
+          "flow": "communism",
+          "problems": 5,
+          "score": 0.867,
+          "gain": -0.067,
+          "gain95": [
+            -0.13,
+            0
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 0,
+          "losses": 2,
+          "calls": 4,
+          "tokens": 14425,
+          "seconds": 42.6,
+          "unreadable": 0
+        },
+        {
+          "flow": "free-market",
+          "problems": 5,
+          "score": 0.9,
+          "gain": -0.033,
+          "gain95": [
+            -0.1,
+            0
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 0,
+          "losses": 1,
+          "calls": 5,
+          "tokens": 16585,
+          "seconds": 20,
+          "unreadable": 0
+        },
+        {
+          "flow": "technocracy",
+          "problems": 5,
+          "score": 0.9,
+          "gain": -0.033,
+          "gain95": [
+            -0.1,
+            0
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 0,
+          "losses": 1,
+          "calls": 4,
+          "tokens": 13670,
+          "seconds": 29.5,
+          "unreadable": 0
+        },
+        {
+          "flow": "council",
+          "problems": 5,
+          "score": 0.933,
+          "gain": 0,
+          "gain95": [
+            0,
+            0
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 0,
+          "losses": 0,
+          "calls": 31,
+          "tokens": 107804,
+          "seconds": 66.9,
+          "unreadable": 0
+        }
+      ]
+    },
+    "writing": {
+      "title": "Writing under strict rules",
+      "best": "hierarchy",
+      "recommended": "hierarchy",
+      "cells": [
+        {
+          "flow": "autocracy",
+          "problems": 5,
+          "score": 0.808,
+          "gain": 0,
+          "gain95": [
+            0,
+            0
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 0,
+          "losses": 0,
+          "calls": 1,
+          "tokens": 5079,
+          "seconds": 19.5,
+          "unreadable": 0
+        },
+        {
+          "flow": "hierarchy",
+          "problems": 5,
+          "score": 0.904,
+          "gain": 0.096,
+          "gain95": [
+            0.04,
+            0.14
+          ],
+          "clearGain": true,
+          "clearLoss": false,
+          "wins": 4,
+          "losses": 0,
+          "calls": 5,
+          "tokens": 15877,
+          "seconds": 33.7,
+          "unreadable": 0
+        },
+        {
+          "flow": "democracy",
+          "problems": 5,
+          "score": 0.83,
+          "gain": 0.021,
+          "gain95": [
+            -0.02,
+            0.07
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 3,
+          "losses": 2,
+          "calls": 8,
+          "tokens": 40631,
+          "seconds": 41.2,
+          "unreadable": 0
+        },
+        {
+          "flow": "communism",
+          "problems": 5,
+          "score": 0.889,
+          "gain": 0.081,
+          "gain95": [
+            -0.01,
+            0.18
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 3,
+          "losses": 1,
+          "calls": 4,
+          "tokens": 17844,
+          "seconds": 58.1,
+          "unreadable": 0
+        },
+        {
+          "flow": "free-market",
+          "problems": 5,
+          "score": 0.779,
+          "gain": -0.029,
+          "gain95": [
+            -0.09,
+            0.04
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 2,
+          "losses": 3,
+          "calls": 5,
+          "tokens": 24661,
+          "seconds": 34.5,
+          "unreadable": 0
+        },
+        {
+          "flow": "technocracy",
+          "problems": 5,
+          "score": 0.867,
+          "gain": 0.059,
+          "gain95": [
+            0.01,
+            0.09
+          ],
+          "clearGain": true,
+          "clearLoss": false,
+          "wins": 4,
+          "losses": 1,
+          "calls": 4,
+          "tokens": 16218,
+          "seconds": 40.6,
+          "unreadable": 0
+        },
+        {
+          "flow": "council",
+          "problems": 5,
+          "score": 0.896,
+          "gain": 0.088,
+          "gain95": [
+            -0.03,
+            0.21
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 3,
+          "losses": 2,
+          "calls": 31,
+          "tokens": 153029,
+          "seconds": 101,
+          "unreadable": 0
+        }
+      ]
+    }
+  }
+}

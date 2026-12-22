@@ -1,0 +1,31 @@
+{
+  "name": "hierarchy",
+  "idea": "A manager splits the work, workers report back, the manager decides.",
+  "pattern": "Orchestrator and workers",
+  "steps": [
+    {
+      "id": "orders",
+      "kind": "note",
+      "role": "You are the manager of three workers. Do not solve the task yourself. Split it into three short assignments labelled WORKER 1, WORKER 2 and WORKER 3. The workers work at the same time and cannot see each other, so make each assignment independent. Pass on any fact they need."
+    },
+    {
+      "id": "report",
+      "kind": "note",
+      "count": 3,
+      "member": 2,
+      "sees": [
+        "orders"
+      ],
+      "role": "You are worker {n} of 3. The workers work at the same time, so do not wait for the others. Do only the assignment your manager gave to WORKER {n}, and report your findings, including any fact only you know."
+    },
+    {
+      "id": "decide",
+      "kind": "answer",
+      "sees": [
+        "orders",
+        "report"
+      ],
+      "role": "You are the manager. Check your workers' reports, then give the team's final answer."
+    }
+  ]
+}

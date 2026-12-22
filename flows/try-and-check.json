@@ -1,0 +1,17 @@
+{
+  "name": "try-and-check",
+  "idea": "An agent does the work, a real check tests it, and the exact problems go back until it passes. No agent judges its own work.",
+  "use_when": "Something other than an opinion can tell right from wrong: tests, a proof checker, a browser, a simulation, known answers.",
+  "avoid_when": "Nothing can check the result. Then use challenge or cross-check.",
+  "agent_calls": "1 to 4, stops at the first pass",
+  "steps": [
+    {
+      "id": "try",
+      "kind": "answer",
+      "tries": 4,
+      "until": "check",
+      "role": "Produce a complete answer that follows every rule. A real check will test it, and only an answer that passes counts.",
+      "repair": "Your last answer did not pass the check. Find the cause of each problem, then give the complete corrected answer."
+    }
+  ]
+}

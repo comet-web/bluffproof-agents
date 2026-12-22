@@ -1,0 +1,8 @@
+{
+  "name": "autocracy",
+  "idea": "One ruler decides alone.",
+  "pattern": "Single agent",
+  "steps": [
+    { "id": "decide", "kind": "answer", "role": "You are the sole ruler. You decide alone and consult nobody. Solve the task." }
+  ]
+}

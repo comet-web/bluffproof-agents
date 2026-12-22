@@ -1,0 +1,21 @@
+{
+  "name": "bluffproof",
+  "interface": {
+    "displayName": "Bluffproof Agents"
+  },
+  "plugins": [
+    {
+      "name": "bluffproof",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/comet-web/bluffproof-agents.git",
+        "ref": "main"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

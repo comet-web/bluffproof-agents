@@ -1,0 +1,201 @@
+{
+  "model": "claude-haiku-5-5, low effort, no tools",
+  "totalCalls": 361,
+  "totalTokens": 697289,
+  "totalUsd": 0.16,
+  "overall": {
+    "best": "roundtable-no-trust",
+    "recommended": "roundtable-no-trust",
+    "cells": [
+      {
+        "flow": "autocracy",
+        "problems": 19,
+        "score": 0.263,
+        "gain": 0,
+        "gain95": [
+          0,
+          0
+        ],
+        "clearGain": false,
+        "clearLoss": false,
+        "wins": 0,
+        "losses": 0,
+        "calls": 1,
+        "tokens": 1685,
+        "seconds": 4.1,
+        "unreadable": 0
+      },
+      {
+        "flow": "technocracy",
+        "problems": 19,
+        "score": 0.368,
+        "gain": 0.105,
+        "gain95": [
+          -0.16,
+          0.42
+        ],
+        "clearGain": false,
+        "clearLoss": false,
+        "wins": 5,
+        "losses": 3,
+        "calls": 4,
+        "tokens": 9030,
+        "seconds": 16.1,
+        "unreadable": 0
+      },
+      {
+        "flow": "roundtable",
+        "problems": 19,
+        "score": 0.947,
+        "gain": 0.684,
+        "gain95": [
+          0.42,
+          0.89
+        ],
+        "clearGain": true,
+        "clearLoss": false,
+        "wins": 14,
+        "losses": 1,
+        "calls": 5,
+        "tokens": 8484,
+        "seconds": 8.7,
+        "unreadable": 0
+      },
+      {
+        "flow": "roundtable-no-trust",
+        "problems": 19,
+        "score": 1,
+        "gain": 0.737,
+        "gain95": [
+          0.53,
+          0.95
+        ],
+        "clearGain": true,
+        "clearLoss": false,
+        "wins": 14,
+        "losses": 0,
+        "calls": 5,
+        "tokens": 8421,
+        "seconds": 8.4,
+        "unreadable": 0
+      },
+      {
+        "flow": "technocracy-trust",
+        "problems": 19,
+        "score": 0.526,
+        "gain": 0.263,
+        "gain95": [
+          0,
+          0.53
+        ],
+        "clearGain": false,
+        "clearLoss": false,
+        "wins": 7,
+        "losses": 2,
+        "calls": 4,
+        "tokens": 9080,
+        "seconds": 16,
+        "unreadable": 0
+      }
+    ]
+  },
+  "byTask": {
+    "hiddenbench": {
+      "title": "HiddenBench (teamwork)",
+      "best": "roundtable-no-trust",
+      "recommended": "roundtable-no-trust",
+      "cells": [
+        {
+          "flow": "autocracy",
+          "problems": 19,
+          "score": 0.263,
+          "gain": 0,
+          "gain95": [
+            0,
+            0
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 0,
+          "losses": 0,
+          "calls": 1,
+          "tokens": 1685,
+          "seconds": 4.1,
+          "unreadable": 0
+        },
+        {
+          "flow": "technocracy",
+          "problems": 19,
+          "score": 0.368,
+          "gain": 0.105,
+          "gain95": [
+            -0.16,
+            0.42
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 5,
+          "losses": 3,
+          "calls": 4,
+          "tokens": 9030,
+          "seconds": 16.1,
+          "unreadable": 0
+        },
+        {
+          "flow": "roundtable",
+          "problems": 19,
+          "score": 0.947,
+          "gain": 0.684,
+          "gain95": [
+            0.42,
+            0.89
+          ],
+          "clearGain": true,
+          "clearLoss": false,
+          "wins": 14,
+          "losses": 1,
+          "calls": 5,
+          "tokens": 8484,
+          "seconds": 8.7,
+          "unreadable": 0
+        },
+        {
+          "flow": "roundtable-no-trust",
+          "problems": 19,
+          "score": 1,
+          "gain": 0.737,
+          "gain95": [
+            0.53,
+            0.95
+          ],
+          "clearGain": true,
+          "clearLoss": false,
+          "wins": 14,
+          "losses": 0,
+          "calls": 5,
+          "tokens": 8421,
+          "seconds": 8.4,
+          "unreadable": 0
+        },
+        {
+          "flow": "technocracy-trust",
+          "problems": 19,
+          "score": 0.526,
+          "gain": 0.263,
+          "gain95": [
+            0,
+            0.53
+          ],
+          "clearGain": false,
+          "clearLoss": false,
+          "wins": 7,
+          "losses": 2,
+          "calls": 4,
+          "tokens": 9080,
+          "seconds": 16,
+          "unreadable": 0
+        }
+      ]
+    }
+  }
+}

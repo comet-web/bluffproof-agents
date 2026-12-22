@@ -1,0 +1,11 @@
+{
+  "name": "draft-and-fix",
+  "idea": "One agent writes a draft. A second agent checks it against every rule and fixes it.",
+  "use_when": "The output must follow many strict rules. It scored level with manager-workers for about 60% of the tokens.",
+  "avoid_when": "Tests, a linter or a script can check the rules. Run those instead.",
+  "agent_calls": "2",
+  "steps": [
+    { "id": "draft", "kind": "answer", "role": "You are the writer. Produce a complete first answer that follows every rule." },
+    { "id": "fix", "kind": "answer", "sees": ["draft"], "role": "You are the editor. Check the draft against every rule, one rule at a time, and count exactly instead of estimating. Fix every mistake and give the complete corrected answer." }
+  ]
+}

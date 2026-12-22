@@ -1,0 +1,9 @@
+{
+  "name": "democracy",
+  "idea": "Everyone proposes independently, then everyone votes.",
+  "pattern": "Parallel answers and a majority vote",
+  "steps": [
+    { "id": "proposal", "kind": "answer", "count": 4, "role": "You are citizen {n} of {count}. Every citizen has an equal say. Propose your own complete solution." },
+    { "id": "ballot", "kind": "vote", "count": 4, "sees": ["proposal"], "role": "You are a citizen with one vote. Vote for the proposal that best solves the task. The proposals are anonymous." }
+  ]
+}
