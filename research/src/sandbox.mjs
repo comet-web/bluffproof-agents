@@ -1,4 +1,5 @@
-// Runs code written by a model: own process, no file or process access, no network functions, time limit.
+// Runs code written by a model in its own process with a time limit. The process has no file access, and the code runs in an
+// empty context (node:vm) without fetch, require or process. That contains mistakes. It is not a barrier against hostile code.
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 

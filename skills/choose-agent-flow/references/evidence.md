@@ -34,14 +34,14 @@ The stronger model solved 9 puzzles that the small one missed, and missed none t
 
 ### 3. Agreement between separate agents is a strong sign, not proof
 
-32 university contest problems, answered twice in separate runs. In each run, two agents worked without seeing each other.
+32 university contest problems. Two agents worked on each one without seeing each other. The whole test was then repeated on the same problems.
 
-| The two answers | Right |
-|---|---:|
-| Agree | 53 of 56 |
-| Differ | 3 of 8 (first answer) |
+| The two answers | Right, first run | Right, second run |
+|---|---:|---:|
+| Agree | 26 of 27 | 27 of 29 |
+| Differ (first answer) | 1 of 5 | 2 of 3 |
 
-Counting each problem only once, the difference is still clear (p = 0.001). On one problem, three separate agents gave the same wrong answer, because all three read the question in the same way.
+The first run, which counts every problem once, shows a clear difference (p = 0.001). The two runs use the same problems, so do not add them up as if they were 64 separate ones. On one problem, three separate agents gave the same wrong answer, because all three read the question in the same way.
 
 A check on real examples is a strong sign too. Puzzle programs that reproduced every example were right in 31 of 35 cases. The others were right in 3 of 65.
 

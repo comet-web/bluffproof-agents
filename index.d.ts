@@ -34,6 +34,8 @@ export interface Options {
   ask: (call: Call) => Promise<string>
   /** Tests an answer for real and returns the problems it found. An empty list means the answer passed. Needed by try-and-check. */
   check?: (answer: string) => string[] | Promise<string[]>
+  /** Most agent calls allowed. A flow that needs more throws before it starts. Retries use only the calls the later steps do not need. Default: no limit. */
+  maxCalls?: number
 }
 export interface Result {
   answer: string

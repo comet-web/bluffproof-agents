@@ -12,7 +12,7 @@ An agent does the work, a real check tests it, and the exact problems go back un
 
 > Produce a complete answer that follows every rule. A real check will test it, and only an answer that passes counts.
 
-**2. The check.** Run it yourself or let a separate agent run it, never the worker. If it finds nothing, stop. Also look at the changes, and count a weakened or skipped test as a problem.
+**2. The check.** Run it yourself or let a separate agent run it, never the worker. Ask for proof: the exact command, its exit code and the last lines it printed. Without an exit code, the check did not run. Any exit code other than 0 is a failure, whatever the report says. If the check finds nothing, stop. Also look at the changes, and count a weakened or skipped test as a problem. To be certain, run `git hash-object` on the test files before the work and after it, and compare.
 
 **3. Repair, at most three times.** Give a worker the task, the last answer, the exact problems and this instruction:
 

@@ -1,10 +1,12 @@
 # Bluffproof Agents
 
-**Your AI agent says it's done. Call its bluff.**
+**Your AI agent says it's done. Click around. It was bluffing.**
 
 ![An agent plays a card that says Done. The check turns it over and finds three problems. After the fix, every check passes.](images/bluff.gif)
 
-Bluffproof is a plugin and agent skill for **Claude Code, Cursor, Codex and Antigravity**. Tell it what you are working on. It tells you what should judge the result, whether one agent or a team of subagents should do the work, and what your request forgot to mention. Then it runs that multi-agent workflow for you.
+Bluffproof Agents is a free plugin that **makes AI agents prove their work**, for Claude Code, Cursor, Codex and Antigravity. Tell it what you are working on. It tells you what should judge the result, whether one agent or a team of subagents should do the work, and what your request forgot to mention. Then it runs that multi-agent workflow for you.
+
+In a [small test](#does-it-work), 4 agents that voted solved 9 of 20 problems. When they shared their facts first, they solved 20 of 20.
 
 The idea comes from game theory. Agents that are judged by an opinion learn to sound right, so change the game: **let a real check decide, and only a right answer can win.**
 
@@ -86,7 +88,7 @@ The [playbooks](skills/choose-agent-flow/references/playbooks.md) explain each k
 |---|---|
 | Four agents that each know a different fact: share the facts first, or vote? | Sharing first solved **20 of 20** problems. Voting solved **9 of 20**. |
 | A puzzle is too hard for a small model: what helps? | A stronger model solved **16 of 20**. The small one solved **7 of 20**, and more tries did not help. |
-| Two agents solve a problem without seeing each other: can you trust it when they agree? | When they agreed, **53 of 56** answers were right. When they differed, **3 of 8**. |
+| Two agents solve a problem without seeing each other: can you trust it when they agree? | When they agreed, **26 of 27** answers were right. When they differed, **1 of 5**. |
 | A small web page fails a browser check: who can fix it? | With the browser's exact problems handed back, **6 of 6** were fixed. With a second agent's opinion, **0 of 6**, because that agent did not know the missing rules either. |
 
 Each comparison used the same problems on both sides, except the third, which looks at one set of answers. Each result has less than a 5% chance of being luck. Still, these are small tests, mostly with one small model (Claude Haiku 5.5), and no setup can promise a right answer. The [evidence page](skills/choose-agent-flow/references/evidence.md) has the details, the limits and the ideas that did not work. All scores are in [`research/`](research).
@@ -96,7 +98,7 @@ Each comparison used the same problems on both sides, except the third, which lo
 In Claude Code, each workflow is a command:
 
 ```
-/bluffproof:try-and-check {"task": "Make the date parser accept ISO weeks", "check": "npm test"}
+/bluffproof:try-and-check {"task": "Make the date parser accept ISO weeks", "check": "npm test", "protect": ["test/date.test.js"]}
 /bluffproof:challenge {"task": "Prove that ...", "work": "notes/proof.md"}
 /bluffproof:cross-check {"task": "How much steel does this beam need? ..."}
 /bluffproof:round-table {"task": "Which vendor should we pick?", "sources": ["notes/a.md", "notes/b.md"]}
@@ -105,6 +107,19 @@ In Claude Code, each workflow is a command:
 ```
 
 Only try-and-check changes files in your project. Its inspector runs your check command exactly as you wrote it, so allow that command in Claude Code. If the commands are missing, turn on **Dynamic workflows** in `/config`.
+
+### What counts as proof
+
+- **No exit code, no pass.** The inspector must hand over the command it ran, its exit code and the last lines it printed. You get them with the result. If your check is not a command, such as looking at a page, it must describe what it saw instead.
+- **Hands off the tests.** List your test files in `protect`, and `package.json` too if the check is an npm script that nobody should touch. They are fingerprinted before the work starts, and if one of them changes, the work cannot pass. This takes one extra small agent, and it uses `git hash-object`, so allow that command too.
+
+The workflow script enforces both rules, so they do not depend on an agent following an instruction. The inspector is still an agent that reports what it saw, so run the check once yourself before anything important. In the [JavaScript library](#use-it-from-javascript-with-any-model), your own code runs the check and no agent is involved.
+
+### Limits on cost
+
+`try-and-check` stops after 4 tries (`"tries"`, at most 8). `round-table` uses at most 12 reporting agents, and shares longer lists of sources between them (`"agents"`). Add `"reporters": "haiku"` to let a cheaper model do the reading.
+
+### Other tools
 
 In Cursor, Codex and Antigravity, ask for the workflow by name, for example "use the round-table workflow with subagents". The skill has the exact instructions for every step.
 
@@ -120,11 +135,12 @@ import { runFlow } from 'bluffproof-agents'
 const { answer, passed } = await runFlow('try-and-check', {
   task: 'Write a function that ...',
   ask: async ({ prompt }) => callYourModel(prompt),   // returns the model's text
-  check: async answer => runYourTests(answer)         // returns a list of problems, empty if it passed
+  check: async answer => runYourTests(answer),        // returns a list of problems, empty if it passed
+  maxCalls: 6                                         // optional: never make more agent calls than this
 })
 ```
 
-If nothing passes, `passed` is false and `answer` is the attempt with the fewest problems. There are no dependencies. [`examples/claude-cli.mjs`](examples/claude-cli.mjs) runs as it is if you have Claude Code.
+If nothing passes, `passed` is false and `answer` is the attempt with the fewest problems. There are no dependencies. [`examples/claude-cli.mjs`](examples/claude-cli.mjs) runs as it is if you have Claude Code, and [`examples/ollama.mjs`](examples/ollama.mjs) uses a local model.
 
 For any other language, each workflow is a short JSON file in [`flows/`](flows): the steps, how many agents run each one, what they see, and the exact instructions.
 
@@ -149,6 +165,10 @@ Voting helps only if agents are usually right and make different mistakes, and c
 ### How much does a team of agents cost?
 
 In Claude Code, each subagent used roughly 20,000 tokens even on a tiny task. A round table over four tiny files cost about three times as much as one agent reading them.
+
+### Does it work with local models, such as Ollama?
+
+The JavaScript library works with any model you can call. [`examples/ollama.mjs`](examples/ollama.mjs) shows one local model with a real check. That is the best place to start, because a round table starts many agents, which is slow on one graphics card. The example was tested with a stand-in server, not yet with a real Ollama model, so [reports are welcome](https://github.com/comet-web/bluffproof-agents/issues).
 
 ### Why is this not an MCP server?
 

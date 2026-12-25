@@ -28,7 +28,7 @@ To run a flow file yourself:
 2. A step runs `count` agents at the same time (default 1). With `"per": "source"`, it runs one agent per source, and each agent sees only its own source.
 3. Each prompt is the `role`, then the task, then the output of the steps listed in `sees`. Replace `{n}` with the agent's number and `{count}` with the number of agents.
 4. In flows without a `per` step, give every agent all the sources.
-5. A step with `"until": "check"` runs one agent, then your own check. If there are problems, run it again with the `repair` text, the last answer and the exact problems, up to `tries` times. If nothing passes, say so.
+5. A step with `"until": "check"` runs one agent, then your own check. If there are problems, run it again with the `repair` text, the last answer and the exact problems, up to `tries` times. If nothing passes, say so. If an agent runs the check for you, a pass needs the command, its exit code and its output.
 6. If an agent returns nothing, stop. Do not decide with missing facts.
 7. The output of the last step is the answer.
 

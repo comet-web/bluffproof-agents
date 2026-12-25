@@ -38,6 +38,28 @@ test('try-and-check never hides a failure, and keeps the attempt with the fewest
   await assert.rejects(runFlow('try-and-check', { task: 't', ask: async () => 'x' }), /needs a check function/)
   await assert.rejects(runFlow('try-and-check', { task: 't', ask: async () => 'x', check: () => true }), /list of problems/)
 })
+test('maxCalls stops a flow that needs too many calls before any call is made', async () => {
+  let asked = 0
+  const ask = async () => { asked++; return 'x' }
+  await assert.rejects(runFlow('round-table', { task: 't', sources: ['a', 'b', 'c'], ask, maxCalls: 2 }), /needs at least 4 agent calls here, and maxCalls is 2/)
+  assert.equal(asked, 0)
+})
+test('maxCalls limits the retries of try-and-check, and the result is a fail', async () => {
+  let n = 0
+  const bad = await runFlow('try-and-check', { task: 't', ask: async () => `answer ${++n}`, check: () => ['wrong'], maxCalls: 2 })
+  assert.deepEqual([bad.passed, n], [false, 2])
+  assert.equal(bad.answer, 'answer 1')
+})
+test('without maxCalls, a flow runs as before, and bad limits are refused', async () => {
+  let n = 0
+  await runFlow('try-and-check', { task: 't', ask: async () => `answer ${++n}`, check: () => ['wrong'] })
+  assert.equal(n, 4)
+  for (const maxCalls of [0, -1, '5', NaN, null]) {
+    let asked = 0
+    await assert.rejects(runFlow('single-agent', { task: 't', ask: async () => { asked++; return 'x' }, maxCalls }), /maxCalls must be a number of at least 1/, String(maxCalls))
+    assert.equal(asked, 0)
+  }
+})
 test('cross-check solvers do not see each other', async () => {
   const seen = []
   await runFlow('cross-check', { task: 't', ask: async c => { seen.push(c.prompt); return `solution ${c.member}` } })
@@ -87,4 +109,7 @@ test('the numbers on the front page match the saved scores', () => {
   const readme = read('README.md')
   assert.ok(readme.includes(`Sharing first solved **${solved('round-table')}** problems. Voting solved **${solved('vote')}**`))
   assert.ok(readme.includes(`One agent that could read every fact also solved ${solved('one-agent-with-every-fact')}`))
+  const first = read('research/results/games.jsonl').trim().split('\n').map(l => JSON.parse(l)).filter(r => r.run === 'games-contest' && r.flow === 'pool').map(r => r.log)
+  const right = same => { const r = first.filter(([a, b]) => (a.same === b.same) === same); return `${r.reduce((n, [a]) => n + a.score, 0)} of ${r.length}` }
+  assert.ok(readme.includes(`When they agreed, **${right(true)}** answers were right. When they differed, **${right(false)}**`))
 })

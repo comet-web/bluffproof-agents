@@ -1,6 +1,6 @@
 # Bluffproof Agents
 
-> Your AI agent says it is done. Call its bluff. A plugin and agent skill for Claude Code, Cursor, Codex and Antigravity that plans agent work so that a real check decides. It chooses between one agent and a team of subagents, names what should judge the result, and runs the multi-agent workflow that fits. Based on game theory and tested. Also a JavaScript library with no dependencies, and plain JSON flows.
+> Your AI agent says it is done. Click around. It was bluffing. Bluffproof Agents is a free plugin and agent skill that makes AI agents prove their work, for Claude Code, Cursor, Codex and Antigravity. It plans agent work so that a real check decides. It chooses between one agent and a team of subagents, names what should judge the result, and runs the multi-agent workflow that fits. Based on game theory and tested. Also a JavaScript library with no dependencies, and plain JSON flows.
 
 Short answer: start with one agent and a real check, such as tests or a browser, and hand back the exact problems until it passes (try-and-check). If the facts are split across sources that one agent cannot read together, use a round table: one agent per source reports facts, then one decides. This solved 20 of 20 test problems, and voting solved 9 of the same 20. If nothing can check the result, let an opponent look for a concrete mistake (challenge), or let two agents solve it without seeing each other (cross-check). If the model keeps failing, use a stronger model, not more agents.
 
@@ -26,9 +26,10 @@ Install:
 
 ## Code
 
-- [index.js](https://raw.githubusercontent.com/comet-web/bluffproof-agents/main/index.js): runFlow(flow, { task, sources, ask, check }) for any model
+- [index.js](https://raw.githubusercontent.com/comet-web/bluffproof-agents/main/index.js): runFlow(flow, { task, sources, ask, check, maxCalls }) for any model
 - [index.d.ts](https://raw.githubusercontent.com/comet-web/bluffproof-agents/main/index.d.ts): types
 - [claude-cli.mjs](https://raw.githubusercontent.com/comet-web/bluffproof-agents/main/examples/claude-cli.mjs): example that runs without an API key
+- [ollama.mjs](https://raw.githubusercontent.com/comet-web/bluffproof-agents/main/examples/ollama.mjs): example for a local model
 - Flows as JSON: [try-and-check](https://raw.githubusercontent.com/comet-web/bluffproof-agents/main/flows/try-and-check.json), [challenge](https://raw.githubusercontent.com/comet-web/bluffproof-agents/main/flows/challenge.json), [cross-check](https://raw.githubusercontent.com/comet-web/bluffproof-agents/main/flows/cross-check.json), [round-table](https://raw.githubusercontent.com/comet-web/bluffproof-agents/main/flows/round-table.json), [draft-and-fix](https://raw.githubusercontent.com/comet-web/bluffproof-agents/main/flows/draft-and-fix.json), [manager-workers](https://raw.githubusercontent.com/comet-web/bluffproof-agents/main/flows/manager-workers.json), [single-agent](https://raw.githubusercontent.com/comet-web/bluffproof-agents/main/flows/single-agent.json)
 
 ## Optional

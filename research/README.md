@@ -98,7 +98,7 @@ Round one showed that most teams were no better than one agent. Round two asked 
 - All flows for one problem start from the same first answers. A difference comes from the flow, not from a lucky start.
 - For the web pages, the check that agents get back covers only part of the rules. The final score covers all of them.
 - True theorems are mixed with false ones, so always answering "false" does not win.
-- Code written by a model runs in its own process without file access, and web pages are opened without a network.
+- Code written by a model runs in its own process, in an empty JavaScript context that has no file or network functions. This contains ordinary mistakes, but it is not a security barrier against hostile code. Web pages are opened without a network.
 
 **What went against our expectations**
 

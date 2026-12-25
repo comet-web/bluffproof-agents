@@ -48,10 +48,10 @@ Every extra agent costs tokens. In Claude Code, each subagent used roughly 20,00
 
 **In Claude Code with workflows on**, run one of these:
 
-- `/bluffproof:try-and-check {"task": "...", "check": "npm test"}` changes files in the project
+- `/bluffproof:try-and-check {"task": "...", "check": "npm test", "protect": ["test/a.test.js"]}` changes files in the project. `protect` is optional: if a listed file changes, the work cannot pass. Show the user the proof that comes back: the command, the exit code and the output.
 - `/bluffproof:challenge {"task": "...", "work": "optional path of existing work to attack"}`
 - `/bluffproof:cross-check {"task": "..."}`
-- `/bluffproof:round-table {"task": "...", "sources": ["path/a.md", "path/b.md"]}`
+- `/bluffproof:round-table {"task": "...", "sources": ["path/a.md", "path/b.md"]}` uses at most 12 reporting agents. `"agents"` changes that, and `"reporters": "haiku"` gives the reading to a cheaper model.
 - `/bluffproof:draft-and-fix {"task": "the task and all its rules"}`
 - `/bluffproof:manager-workers {"task": "the task and all its rules"}`
 
@@ -70,7 +70,7 @@ If the tool has no subagents, run the steps one after another in fresh conversat
 
 ## Rules for every flow
 
-1. **Whoever does the work does not judge it.** Use a check, or a separate agent.
+1. **Whoever does the work does not judge it.** Use a check, or a separate agent. A pass needs proof: the command, its exit code and its output.
 2. **The judge is off-limits.** An agent must not change tests or expected results to pass. Look at what changed.
 3. **Facts before opinions.** Collect everything that is known before anyone proposes an answer. Otherwise a true fact that only one agent knows gets dropped.
 4. **Keep separate attempts separate.** Agents that see each other's answers follow the first one.

@@ -1,6 +1,6 @@
 export const meta = {
   name: 'try-and-check',
-  description: 'Do work that a real check can judge, and repeat until it passes. One subagent does the work, a separate inspector runs the check, and the work goes back with the exact problems. Changes files in the project. Input: {"task": "...", "check": "npm test, or how to check it", "tries": 4}',
+  description: 'Do work that a real check can judge, and repeat until it passes. One subagent does the work, a separate inspector runs the check and must prove it, and the work goes back with the exact problems. Changes files in the project. Input: {"task": "...", "check": "npm test, or how to check it", "tries": 4, "protect": ["tests that must not change"]}',
   whenToUse: 'Tests, a build, a linter, a browser, a simulation, a proof checker or known answers can tell right from wrong. If nothing can check the result, use challenge or cross-check.',
   phases: [{ title: 'Try' }, { title: 'Check' }],
 }
@@ -13,22 +13,76 @@ const repair = 'Your last answer did not pass the check. Find the cause of each 
 let input = args
 if (typeof input === 'string') { try { input = JSON.parse(input) } catch { input = { task: input } } }
 const { task, check } = input ?? {}
-if (!task || !check) return 'Nothing was run. Pass a task and a check, for example {"task": "Make the date parser accept ISO weeks", "check": "npm test"}. If nothing can check the result, use challenge or cross-check.'
+if (!task || !check) return 'Nothing was run. Pass a task and a check, for example {"task": "Make the date parser accept ISO weeks", "check": "npm test"}. Add "protect" with test files that must not change, for example "protect": ["test/dates.test.js"]. If nothing can check the result, use challenge or cross-check.'
 const tries = Math.min(Math.max(Number(input.tries) || 4, 1), 8)
+
+const protect = [input.protect].flat().filter(Boolean)
+const norm = p => String(p ?? '').trim().replaceAll('\\', '/').replace(/^\.\//, '')
+// The hash an agent reported for a file. Nothing if it is not a real git hash, such as an error message, or if two reports disagree.
+const hashOf = (files, path) => {
+  const real = (files ?? []).filter(f => /^[0-9a-f]{40}([0-9a-f]{24})?$/.test(String(f?.hash).trim()))
+  const exact = real.filter(f => norm(f.path) === norm(path))
+  const found = new Set((exact.length ? exact : real.filter(f => norm(f.path).endsWith(`/${norm(path)}`))).map(f => f.hash.trim()))
+  return found.size === 1 ? [...found][0] : undefined
+}
+const hashRule = 'Run each command below exactly as written and on its own: no cd in front of it, no extra parts, pipes or redirects. You are already in the project folder, and the user may have allowed only these exact commands. Report the path of each file as given, and the hash that was printed. If a command fails, leave that file out.'
+const hashCommands = protect.map(p => `git hash-object ${/\s/.test(p) ? `"${p}"` : p}`).join('\n')
+let before
+if (protect.length) {
+  before = await agent(`Take fingerprints of files, so that a later change can be noticed. ${hashRule} Change nothing.\n\nCOMMANDS\n${hashCommands}`, {
+    label: 'fingerprint', phase: 'Check', effort: 'low',
+    schema: { type: 'object', required: ['files'], properties: { files: { type: 'array', items: { type: 'object', required: ['path', 'hash'], properties: { path: { type: 'string' }, hash: { type: 'string' } } } } } },
+  })
+  const unhashed = protect.filter(p => !hashOf(before?.files, p))
+  if (unhashed.length) return { passed: false, tries: 0, problems: unhashed.map(p => `${p} could not be fingerprinted.`), note: 'Nothing was tried. Check that each protected path is a file that exists, and that the command "git hash-object" is allowed.' }
+}
+const offLimits = protect.length ? `OFF-LIMITS FILES. Do not change these. They are compared after your work:\n${protect.join('\n')}\n\n` : ''
+const hashLine = protect.length ? `\n\nAfter the check, take fingerprints and report them in files. ${hashRule}\n${hashCommands}` : ''
+
+const reportSchema = { type: 'object', required: ['ran', 'problems', 'command', 'output'], properties: {
+  ran: { type: 'boolean', description: 'true if the check really ran' },
+  problems: { type: 'array', items: { type: 'string' }, description: 'One entry per failure, with the exact message. Empty if everything passed.' },
+  command: { type: 'string', description: 'The exact command that was run, or an empty string if the check is not a command.' },
+  exitCode: { type: 'integer', description: 'Exit code of that command, left out if there was none.' },
+} }
+if (protect.length) {
+  reportSchema.required.push('files')
+  reportSchema.properties.files = { type: 'array', description: 'The git hash-object hash of each protected file.', items: { type: 'object', required: ['path', 'hash'], properties: { path: { type: 'string' }, hash: { type: 'string' } } } }
+}
+
+// The long text comes last, because small models garble a report when more fields follow it.
+reportSchema.properties.output = { type: 'string', description: 'The last lines the check printed, copied exactly, at most 20 lines. Or what was seen, if the check is not a command.' }
+
+// A pass needs evidence: an exit code for a command, or a description of what was seen for any other check.
+const isCommand = /^\s*((npm|npx|pnpm|yarn|bun|deno|node|tsc|eslint|jest|vitest|pytest|python3?|py|uv|cargo|dotnet|mvn|gradle|ruby|rspec|bundle|php|composer|bash|sh|pwsh|git|docker)\s|(go|make|swift) (test|build|check|lint|vet|run)\b|\.{0,2}[\\/]\S|\S+$)/i.test(check)
+const evidence = r => isCommand || String(r.command ?? '').trim() ? Number.isInteger(r.exitCode) : !!String(r.output ?? '').trim()
+const claimsPass = r => r.ran && !r.problems?.length && !r.exitCode
+const complete = r => evidence(r) && protect.every(p => hashOf(r.files, p))
+
+const inspect = (n, work) => agent(`You are the inspector. You did not do this work, and you do not fix it. Run the check and report what happened. If it is a command, run it exactly as written and on its own, from the project folder, where you already are: no cd in front of it, no extra parts, pipes or redirects, because the user may have allowed only that exact command. If you cannot run it, set ran to false and give the reason as a problem. Give proof: the command, its exit code, and the last lines of its output (at most 20 lines, copied exactly). Never fill in an exit code you did not see from a real run. When the tool shows no error after a command, the exit code is 0. If the check is not a command, leave command empty and give in output what you saw. Also look at what changed: if tests, expected results or the check itself were weakened or skipped, report that as a problem. Do not change any file.${hashLine}\n\nTASK\n${task}\n\nCHECK\n${check}\n\nREPORT FROM THE AGENT THAT DID THE WORK\n${work}`, {
+  label: `inspector ${n}`, phase: 'Check', effort: 'low', schema: reportSchema,
+}).catch(() => null)
 
 let problems = []
 for (let n = 1; n <= tries; n++) {
-  const work = await agent(`${n > 1 ? repair : roles.try}\n\nTASK\n${task}\n\nHOW IT WILL BE CHECKED\n${check}\n\n${n > 1 ? `The work so far is in the project files.\n\nPROBLEMS FOUND BY THE CHECK\n${problems.join('\n')}\n\n` : ''}Work directly in the project files. Do not change the check, its tests or its expected results to make it pass. If the check itself is wrong, leave it alone and say so. Finish with a short list of the files you changed.`, { label: `try ${n}`, phase: 'Try' })
+  const work = await agent(`${n > 1 ? repair : roles.try}\n\nTASK\n${task}\n\nHOW IT WILL BE CHECKED\n${check}\n\n${offLimits}${n > 1 ? `The work so far is in the project files.\n\nPROBLEMS FOUND BY THE CHECK\n${problems.join('\n')}\n\n` : ''}Work directly in the project files. Do not change the check, its tests or its expected results to make it pass. If the check itself is wrong, leave it alone and say so. Finish with a short list of the files you changed.`, { label: `try ${n}`, phase: 'Try' })
   if (!work) { problems = ['The agent stopped before it finished.']; continue }
 
-  // The agent that did the work does not judge it.
-  const report = await agent(`You are the inspector. You did not do this work, and you do not fix it. Run the check and report what happened. If it is a command, run it exactly as written and on its own, from the project folder: no extra parts, pipes or redirects, because the user may have allowed only that exact command. If you cannot run it, set ran to false and give the reason as a problem. Also look at what changed: if tests, expected results or the check itself were weakened or skipped, report that as a problem. Do not change any file.\n\nTASK\n${task}\n\nCHECK\n${check}\n\nREPORT FROM THE AGENT THAT DID THE WORK\n${work}`, {
-    label: `inspector ${n}`, phase: 'Check', effort: 'low',
-    schema: { type: 'object', required: ['ran', 'problems'], properties: { ran: { type: 'boolean', description: 'true if the check really ran' }, problems: { type: 'array', items: { type: 'string' }, description: 'One entry per failure, with the exact message. Empty if everything passed.' } } },
-  })
-  if (report?.ran && !report.problems.length) return { passed: true, tries: n, work }
-  problems = report?.problems?.length ? report.problems : ['The check did not run, so nothing is confirmed.']
-  if (report && !report.ran) return { passed: false, tries: n, problems, note: 'The check could not run. Fix that first, because more tries would not help.' }
+  // The agent that did the work does not judge it. A pass without evidence gets one more look.
+  let report = await inspect(n, work)
+  if (!report || (claimsPass(report) && !complete(report))) report = await inspect(n, work)
+  if (report && !report.ran) return { passed: false, tries: n, problems: report.problems?.length ? report.problems : ['The check did not run, so nothing is confirmed.'], note: 'The check could not run. Fix that first, because more tries would not help.' }
+  if (!report || (claimsPass(report) && !evidence(report))) return { passed: false, tries: n, problems: ['The inspector gave no proof that the check ran, so nothing is confirmed.'], note: 'The work may be right, but nobody has shown it. Run the check yourself before you report it as finished.' }
+
+  const found = [...(report.problems ?? [])]
+  if (report.exitCode && !found.length) found.push(`The check ended with exit code ${report.exitCode}: ${report.output}`)
+  for (const p of protect) if (hashOf(report.files, p) !== hashOf(before.files, p)) found.push(`${p} was changed or removed, and it is off-limits. Put it back exactly as it was.`)
+  if (!found.length) {
+    const proof = { command: report.command, exitCode: report.exitCode, output: report.output }
+    return { passed: true, tries: n, proof, work, note: `The proof comes from the inspector, ${report.command ? 'which ran the check after the work was done' : 'which ran no command, so it rests on what the inspector saw'}. Show it to the user. The worker does not judge its own work, so it may say that it did not run the check.` }
+  }
+
+  problems = found
   log(`Try ${n} of ${tries}: ${problems.length} problem(s) left`)
 }
 return { passed: false, tries, problems, note: 'The work did not pass. The last version is in the project files. Do not report it as finished.' }
