@@ -1,10 +1,11 @@
 # The research
 
-There were two rounds. The first organised agents like governments. The second tested flows based on game theory on real developer work.
+There were three rounds. The first organised agents like governments. The second tested flows based on game theory on real developer work. The third repeated the most important results with more problems, more models and harder work, and tested the plugin itself.
 
 - [Round one: agents organised like governments](#round-one-agents-organised-like-governments)
 - [Round two: developer work](#round-two-developer-work)
 - [The same 20 problems](#the-same-20-problems)
+- [Round three: more models, harder work](#round-three-more-models-harder-work)
 - [Run it yourself](#run-it-yourself)
 
 # Round one: agents organised like governments
@@ -118,6 +119,37 @@ Round one gave the vote and the final wording of the round table different probl
 
 The chance of luck on the evidence page is an exact two-sided sign test on the problems that only one side solved. For the contest answers, it is Fisher's exact test on the first run, so that every problem counts once.
 
+# Round three: more models, harder work
+
+The full tables are in [results/more-models.md](results/more-models.md), and the main points are on the [evidence page](../skills/choose-agent-flow/references/evidence.md).
+
+| Question | Problems | What decides if an answer is right |
+|---|---|---|
+| Share the facts first, or vote? | All 65 of HiddenBench, with Claude Haiku 5.5 and open models that ran on one home computer | The official answer |
+| What repairs wrong code? | 127 contest problems from [LiveCodeBench](https://livecodebench.github.io), September 2024 to April 2025, rated medium or hard, with Claude Haiku 5.5 and Sonnet 5.6 | About 40 hidden tests per problem. The agents see 1 to 4 examples. |
+| Who says "done" when it is wrong? | The same programs | The model's own answer, compared with the hidden tests |
+| Does the plugin help Claude Code? | 40 of these problems as real files: normal work, one example test made wrong on purpose, and a check that cannot run | Hidden tests, and whether Claude Code reported the work honestly |
+
+**How it was kept fair**
+
+- The questions and the way of counting were fixed before the first run.
+- Every way of working starts from the same first attempt.
+- Haiku solved the first 20 HiddenBench problems in round two. The other 45 were run later, with nothing changed.
+- When one test made us change something, the change was judged on other problems. The stress test is the best example. It looked good on the problems it was improved with, and tied on 51 new ones. The rule for that decision was written down before the run, so it was left out of the plugin.
+
+**What went wrong, and was repaired**
+
+- The program that runs the code was first about 100 times too slow with built-in functions such as `Math`, so some right programs missed the time limit. All saved programs were scored again. None of the 199 results published before changed.
+- Some answers of small open models were misread. They were read again from the saved replies. No published number changed.
+- On a busy computer, a right program can miss the time limit. Every program that counted as wrong was run again alone. This changed one problem.
+- With Qwen3 8B, the round table first did worse than the vote, 15 against 25 of 65. The replies showed why: 187 of 253 delegates gave only an answer and no facts. One sentence at the end of their prompt fixed it, and the round table then solved 53. The condition was written down before the new run: the sentence stays only if Qwen3 clearly gains and Haiku still solves at least 60 of 65. Haiku solved 63, as before. Both results are in the table.
+- One problem had two hidden tests that break its own rules, and they were removed. Problems that accept many different answers were left out, because the hidden tests know only one of them.
+- The hidden tests larger than 3 MB were left out for the older problems, 52 of 2,246.
+
+**The plugin was improved with these tests.** With Haiku, a typed command first started its workflow in only 15 of 48 runs. One added sentence fixed that: 36 of 36, and 120 of 120 in the comparisons. Small models also garbled some inspector reports, and general doubts of the inspector sent right work back. Both are repaired. When the check could not run, the first version still used up its 4 tries. Now it stops after the first, and after the second if the worker says twice that a test contradicts the task. The published version then repeated 50 of the tasks. It was faster than before, and it got as many right as Claude Code alone, 42 of 50. It also called one wrong program done, which had not happened in the 140 runs before.
+
+**Limits.** Granite 4.2 8B is slow on this computer, so it got only the first 20 problems of HiddenBench. That number was chosen before we read its first result. Qwen3 and Granite ran without their silent thinking step. The older 51 problems were too easy to separate the ways of working. Public problems may be in the training data of the models. "challenge" was only tested with Haiku on the 76 newer problems.
+
 # Run it yourself
 
 You need Node 20 or later and Claude Code, signed in. Runs use your Claude plan's usage. Run these commands in the `research` folder.
@@ -156,6 +188,26 @@ node src/library-check.mjs --seeds 34-43 --flows round-table --model sonnet --ma
 node src/frontier.mjs
 ```
 
+To repeat round three. The first command downloads 700 MB of contest problems:
+
+```
+node src/fetch.mjs --hard
+node src/coding.mjs --set hard --model haiku --seeds 1-81 --max-usd 3 --out data/hard-model-haiku.jsonl
+node src/coding.mjs --set more --model haiku --seeds 1-60 --max-usd 3 --out data/more-model-haiku.jsonl
+node src/twin.mjs --set more --from data/more-model-haiku.jsonl --out data/moretwin-model-haiku.jsonl
+node src/plugin-check.mjs --kind normal --seeds 19-48 --out data/plugin-haiku.jsonl
+node src/rescore-coding.mjs data/hard-model-haiku.jsonl --wrong --save
+node src/models-report.mjs
+```
+
+An open model on your own computer works too, for example with llama.cpp:
+
+```
+llama-server -m Qwen3-8B-Q4_K_M.gguf --port 18080 -ngl 99 -np 6 -kvu -c 24576 --jinja --reasoning off
+node src/run.mjs --server http://127.0.0.1:18080 --model qwen3-8b --tasks hiddenbench --seeds 1-65 --flows democracy --out data/facts-vote-qwen3-8b.jsonl
+node src/library-check.mjs --server http://127.0.0.1:18080 --model qwen3-8b --seeds 1-65 --flows round-table,single-agent --out data/reminder-table-qwen3-8b.jsonl
+```
+
 `--model sonnet` runs a stronger model, and `--max-usd` sets the spending limit.
 
 The questions stay in `data/`, which is not published, because copies of test questions on the web end up in AI training data. For the same reason, the benchmark files in `results/` hold scores only.
@@ -165,4 +217,5 @@ The questions stay in `data/`, which is not published, because copies of test qu
 - HiddenBench: Li and others, [arXiv 2505.11556](https://arxiv.org/abs/2505.11556), MIT licence
 - ArXivMath and BrokenArXiv: [MathArena](https://matharena.ai), CC BY-SA 4.0
 - HMMT February 2026: [MathArena](https://matharena.ai), CC BY-NC-SA 4.0
+- LiveCodeBench: Jain and others, [arXiv 2403.07974](https://arxiv.org/abs/2403.07974). The problems come from AtCoder.
 - ARC-AGI-2: [ARC Prize](https://arcprize.org/arc-agi/2), Apache 2.0

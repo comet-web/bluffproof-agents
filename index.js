@@ -44,6 +44,8 @@ export async function runFlow(flow, { task, sources = [], ask, check, maxCalls }
       if (step.per === 'source') parts.push(`YOUR SOURCE\n${sources[i]}`)
       else if (!split) sources.forEach((s, k) => parts.push(`SOURCE ${k + 1}\n${s}`))
       for (const id of step.sees ?? []) steps[id].forEach((text, k) => parts.push(`${id.toUpperCase()} ${k + 1}\n${text}`))
+      // Small models follow what they read last, so a step can repeat its most important rule there.
+      if (step.last) parts.push(step.last)
       const text = await ask({ prompt: [...parts, ...extra].join('\n\n'), step: step.id, kind: step.kind, member: i + 1 })
       // A missing report means missing facts, so stop instead of deciding without them.
       if (typeof text !== 'string' || !text.trim()) throw new Error(`${flow.name}: step "${step.id}", agent ${i + 1} returned nothing`)

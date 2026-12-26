@@ -189,3 +189,54 @@ test('a failed group names all of its sources', async () => {
   assert.ok(result.startsWith('Nothing was decided'))
   assert.ok(result.includes('notes/c.md') && result.includes('notes/d.md') && !result.includes('notes/a.md'))
 })
+
+test('the long output is the last field an inspector writes, and a file list inside it is recovered', async () => {
+  let schema
+  const fp = { files: [{ path: 'a.test.js', hash: A }] }, input = { task: 't', check: 'npm test', protect: ['a.test.js'], tries: 1 }
+  const go = async output => {
+    const { agent } = tryRun([{ ...good, output }, { ...good, output }], fp)
+    return (await tc(async (p, o) => { if (o.label.startsWith('inspector')) schema = o.schema; return agent(p, o) }, input)).result
+  }
+  const slipped = h => `4 pass</output>\n<parameter name="files">[{"path":"a.test.js","hash":"${h}"}]`
+  const kept = await go(slipped(A))
+  assert.deepEqual([kept.passed, kept.proof.output], [true, '4 pass'])
+  assert.equal((await go(slipped(B))).passed, false)
+  assert.equal((await go('4 pass</output>\n<parameter name="files">[{"path"')).passed, false)
+  assert.equal((await go('4 pass')).passed, false)
+  assert.equal(schema.required.at(-1), 'output')
+  assert.equal(Object.keys(schema.properties).at(-1), 'output')
+})
+
+test('a doubt does not fail the work, and goes to the log', async () => {
+  const { agent, seen } = tryRun([{ ...good, doubts: ['no baseline to compare with'] }])
+  const { result, logs } = await tc(agent)
+  assert.deepEqual([result.passed, result.tries, seen.tries.length], [true, 1, 1])
+  assert.deepEqual(logs, ['Remark from the inspector: no baseline to compare with'])
+  assert.ok(!JSON.stringify(result).includes('no baseline'))
+  assert.ok(seen.inspectors[0].includes('a doubt, not a problem'))
+})
+
+test('a passed result names the unchanged protected files, and says who ran the check', async () => {
+  const fp = { files: [{ path: 'a.test.js', hash: A }] }
+  const { result } = await tc(tryRun([{ ...good, ...fp }], fp).agent, { task: 't', check: 'npm test', protect: ['a.test.js'] })
+  assert.match(result.protected, /same git hash.*a\.test\.js/)
+  assert.match(result.note, /no contradiction: the inspector ran it afterwards/)
+  assert.ok(!('protected' in (await tc(tryRun([good]).agent)).result))
+})
+
+test('a worker that calls the check wrong twice in a row ends the work, and never passes it', async () => {
+  const failed = { ...good, exitCode: 1, problems: ['example 2 expected 7'], output: 'x' }
+  const go = async (replies, reports) => {
+    const seen = []
+    const { result } = await tc(async (prompt, opts) => { seen.push(opts.label); return opts.label.startsWith('try') ? replies.shift() : reports.shift() })
+    return { result, tries: seen.filter(l => l.startsWith('try')).length }
+  }
+  const claim = 'Changed a.js.\n**CHECK IS WRONG:** the task says 6, example 2 says 7.'
+  const twice = await go([claim, claim, 'x', 'x'], [failed, failed, failed, failed])
+  assert.deepEqual([twice.result.passed, twice.result.tries, twice.tries], [false, 2, 2])
+  assert.match(twice.result.dispute, /the task says 6/)
+  assert.match(twice.result.note, /let the user decide/)
+  assert.equal((await go([claim, 'fixed it', claim, 'x'], [failed, failed, failed, failed])).tries, 4)
+  assert.deepEqual((await go([claim, 'fixed it'], [failed, good])).result.passed, true)
+  assert.equal((await go([claim], [good])).result.passed, true)
+})

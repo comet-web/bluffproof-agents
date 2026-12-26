@@ -1,7 +1,7 @@
 export const meta = {
   name: 'challenge',
   description: 'Get a hard answer attacked before you rely on it. One subagent answers, a challenger tries to show a concrete mistake, and the author repairs what is really wrong. Good for proofs, analyses, designs, security reviews and finished work. Input: {"task": "...", "work": "optional path or text of existing work to attack"}',
-  whenToUse: 'No test or tool can check the result, but a mistake could be shown. If a test or tool can check it, use try-and-check.',
+  whenToUse: 'No test or tool can check the result, but a mistake could be shown. If a test or tool can check it, use try-and-check. Start it with the Workflow tool, not the Skill tool.',
   phases: [{ title: 'Answer' }, { title: 'Challenge' }, { title: 'Repair' }],
 }
 

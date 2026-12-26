@@ -69,12 +69,15 @@ test('workflows carry the same instructions as the flow files', () => {
   for (const f of readdirSync(new URL('../workflows', import.meta.url))) {
     const name = f.replace('.js', ''), text = read(`workflows/${f}`)
     assert.ok(text.startsWith('export const meta = {') && text.includes(`name: '${name}'`), name)
-    for (const step of flows[name].steps) assert.ok(text.includes(`${step.id}: '${step.role}'`), `${name} ${step.id}`)
+    for (const step of flows[name].steps) {
+      assert.ok(text.includes(`${step.id}: '${step.role}'`), `${name} ${step.id}`)
+      if (step.last) assert.ok(text.includes(`${step.id}Last: '${step.last}'`), `${name} ${step.id}, last words`)
+    }
   }
 })
 test('the skill quotes the same instructions as the flow files, and all its links work', () => {
   const dir = 'skills/choose-agent-flow/', prompts = read(dir + 'references/prompts.md')
-  for (const f of Object.values(flows)) if (f.name !== 'single-agent') for (const s of f.steps) for (const line of [s.role, s.repair].filter(Boolean)) assert.ok(prompts.includes(`> ${line}`), `${f.name} ${s.id}`)
+  for (const f of Object.values(flows)) if (f.name !== 'single-agent') for (const s of f.steps) for (const line of [s.role, s.repair, s.last].filter(Boolean)) assert.ok(prompts.includes(`> ${line}`), `${f.name} ${s.id}`)
   for (const f of ['SKILL.md', ...readdirSync(new URL(`../${dir}references`, import.meta.url)).map(x => `references/${x}`)])
     for (const [, link] of read(dir + f).matchAll(/\]\((?!https?:|#)([^)#]+)/g)) read(dir + (f.includes('/') ? 'references/' : '') + link)
   for (const name of readdirSync(new URL('../workflows', import.meta.url))) assert.ok(read(dir + 'SKILL.md').includes(`/bluffproof:${name.replace('.js', '')} `), name)
@@ -104,12 +107,34 @@ test('the skill description fits every tool', () => {
   assert.ok(description.length <= 1024, `description is ${description.length} characters`)
 })
 test('the numbers on the front page match the saved scores', () => {
-  const rows = read('research/results/same-problems.jsonl').trim().split('\n').map(l => JSON.parse(l)).filter(r => r.model === 'haiku')
-  const solved = flow => { const r = rows.filter(x => x.flow === flow); return `${r.reduce((n, x) => n + x.score, 0)} of ${r.length}` }
+  const rows = read('research/results/more-models.jsonl').trim().split('\n').map(l => JSON.parse(l)).filter(r => r.model === 'haiku')
+  // Only problems that all three ways finished. The model refused one problem in the vote.
+  const facts = rows.filter(r => r.test === 'facts'), ways = ['round-table', 'vote', 'one-agent-with-every-fact']
+  const done = [...new Set(facts.map(r => r.seed))].filter(s => ways.every(w => facts.some(r => r.seed === s && r.flow === w)))
+  const solved = flow => facts.filter(r => r.flow === flow && done.includes(r.seed)).reduce((n, r) => n + r.score, 0)
+  const table = solved('round-table'), vote = solved('vote'), one = solved('one-agent-with-every-fact')
   const readme = read('README.md')
-  assert.ok(readme.includes(`Sharing first solved **${solved('round-table')}** problems. Voting solved **${solved('vote')}**`))
-  assert.ok(readme.includes(`One agent that could read every fact also solved ${solved('one-agent-with-every-fact')}`))
+  assert.ok(readme.includes(`agents that voted solved ${vote} of ${done.length} problems. When the same agents shared their facts first, they solved ${table}.`))
+  assert.ok(readme.includes(`Agents that vote solve ${vote}. The same agents, sharing their facts first, solve ${table}.`))
+  assert.ok(readme.includes(`Sharing first solved **${table} of ${done.length}** problems. Voting solved **${vote} of ${done.length}**`))
+  assert.ok(readme.includes(`One agent that could read every fact solved ${one} of the ${done.length} problems`))
+  for (const f of ['llms.txt', 'skills/choose-agent-flow/references/evidence.md', 'skills/choose-agent-flow/references/game-theory.md', 'skills/choose-agent-flow/references/playbooks.md', 'skills/choose-agent-flow/SKILL.md']) assert.ok(read(f).includes(`${table} of ${done.length}`) || read(f).includes(`${one} of ${done.length}`), f)
+  for (const [m, name] of [['qwen3-8b', 'Qwen3 8B'], ['ministral-3-3b', 'Ministral 3 3B'], ['granite-4.2-8b', 'Granite 4.2 8B']]) {
+    const all = read('research/results/more-models.jsonl').trim().split('\n').map(l => JSON.parse(l)).filter(r => r.test === 'facts' && r.model === m), n = f => all.filter(r => r.flow === f && r.score === 1).length
+    assert.match(readme, new RegExp(`${n('round-table-with-reminder')} against ${n('vote')} of ${all.filter(r => r.flow === 'vote').length} (problems )?with ${name.replace('.', '\\.')}`), name)
+  }
+  const plug = rows.filter(r => r.test === 'plugin'), last = plug.filter(r => r.way === 'plugin-final'), alone = plug.filter(r => r.way === 'plain' && last.some(x => x.kind === r.kind && x.seed === r.seed))
+  assert.equal(last.filter(r => r.right).length, alone.filter(r => r.right).length)
+  assert.ok(readme.includes(`We gave Claude Code ${last.length} small coding tasks, with and without this plugin. It got ${last.filter(r => r.right).length} right both ways`))
+  const code = flow => rows.filter(r => (r.test === 'hard' || r.test === 'more') && r.flow === flow), count = a => `${a.filter(r => r.score === 1).length} of ${a.length}`
+  assert.ok(readme.includes(`**${count(code('try-and-check'))}** were right with a check and repairs, and **${count(code('one-attempt'))}** without`))
   const first = read('research/results/games.jsonl').trim().split('\n').map(l => JSON.parse(l)).filter(r => r.run === 'games-contest' && r.flow === 'pool').map(r => r.log)
   const right = same => { const r = first.filter(([a, b]) => (a.same === b.same) === same); return `${r.reduce((n, [a]) => n + a.score, 0)} of ${r.length}` }
   assert.ok(readme.includes(`When they agreed, **${right(true)}** answers were right. When they differed, **${right(false)}**`))
+})
+test('the round table repeats "facts only" as the last thing a delegate reads, and only there', async () => {
+  const seen = []
+  await runFlow('round-table', { task: 'Pick one. End with ANSWER.', sources: ['a', 'b'], ask: async c => { seen.push(c.prompt); return 'x' } })
+  const last = flows['round-table'].steps[0].last
+  assert.ok(seen[0].endsWith(last) && seen[1].endsWith(last) && !seen[2].includes(last))
 })

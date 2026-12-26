@@ -91,13 +91,13 @@ scenes.bluff = () => {
 /* 2. A real result, dealt as cards. DATA.vote and DATA.table hold one 0 or 1 per problem. */
 scenes.showdown = () => {
   document.body.style.setProperty('--x', '50%')
-  const { vote, table } = window.DATA, n = vote.length, sum = a => a.reduce((x, y) => x + y, 0)
+  const { vote, table } = window.DATA, n = vote.length, lines = n > 24 ? 2 : 1, per = Math.ceil(n / lines), wide = 732 / per, high = lines > 1 ? 34 : 48, pace = 1840 / n, deal = 840 / n
   const title = $('<h1 class="abs" style="left:48px;top:34px;font-size:46px">Same agents. Same problems. <span class="gold">New rules.</span></h1>')
-  const sub = $(`<div class="abs" style="left:50px;top:94px;font-size:21px;color:#a9cfbf">Four agents, each with a different piece of the facts, solve ${n} problems together.</div>`)
+  const sub = $(`<div class="abs" style="left:50px;top:94px;font-size:21px;color:#a9cfbf">Each agent knows only a part of the facts. Together they face ${n} problems.</div>`)
   const rows = [['They vote', '', vote, 150], ['They share facts first', 'The Bluffproof way', table, 306]].map(([name, note, wins, y], r) => {
     const label = $(`<div class="abs" style="left:50px;top:${y}px;font-size:25px"><b class="slab" style="${r ? 'color:var(--gold)' : ''}">${name}</b> <span style="font-size:18px;color:#a9cfbf;margin-left:8px">${note}</span></div>`)
-    const cards = wins.map((w, i) => { const c = $(`<div class="abs stage" style="left:${50 + i * 36.6}px;top:${y + 41}px;width:33px;height:48px;perspective:300px"><div class="card" style="inset:0"><div class="face back" style="border-radius:5px;box-shadow:inset 0 0 0 2px var(--ivory)"></div><div class="face flip slab" style="border-radius:5px;display:grid;place-items:center;font-size:25px;${w ? 'background:#f0b93f;color:#3a2703' : 'color:#d2342f'}">${w ? '✓' : '✗'}</div></div></div>`); return c })
-    const score = $(`<div class="abs slab" style="right:46px;top:${y + 18}px;font-size:70px;line-height:1;text-align:right;${r ? 'color:var(--gold)' : ''}"></div>`)
+    const cards = wins.map((w, i) => { const c = $(`<div class="abs stage" style="left:${50 + i % per * wide}px;top:${y + 41 + Math.floor(i / per) * (high + 5)}px;width:${wide - 3.5}px;height:${high}px;perspective:300px"><div class="card" style="inset:0"><div class="face back" style="border-radius:5px;box-shadow:inset 0 0 0 2px var(--ivory)"></div><div class="face flip slab" style="border-radius:5px;display:grid;place-items:center;font-size:${lines > 1 ? 18 : 25}px;${w ? 'background:#f0b93f;color:#3a2703' : 'color:#d2342f'}">${w ? '✓' : '✗'}</div></div></div>`); return c })
+    const score = $(`<div class="abs slab" style="right:46px;top:${y + (lines > 1 ? 40 : 18)}px;font-size:70px;line-height:1;text-align:right;${r ? 'color:var(--gold)' : ''}"></div>`)
     return { label, cards, wins, score, begin: 1900 + r * 2500 }
   })
   const foot = $(`<div class="abs" style="left:50px;top:448px;font-size:17px;color:#a9cfbf">${window.DATA.note}</div>`)
@@ -106,11 +106,11 @@ scenes.showdown = () => {
     const fade = 1 - at(t, END - 260, END)
     ;[[title, 100], [sub, 420], [rows[0].label, 700], [rows[1].label, 850], [foot, 1100]].forEach(([e, d]) => { const x = out(at(t, d, d + 350)); show(e, x * fade, mix(18, 0, x)) })
     rows.forEach((r, k) => {
-      const flipped = i => at(t, r.begin + i * 92, r.begin + i * 92 + 260)
-      r.cards.forEach((c, i) => { const x = out(at(t, 750 + i * 42 + k * 120, 1150 + i * 42 + k * 120)), f = inout(flipped(i)); set(c, { opacity: (x > 0 ? 1 : 0) * fade, transform: `translate(${mix(520, 0, x)}px,${mix(-60, 0, x) - Math.sin(Math.PI * f) * 9}px) rotate(${mix(40, 0, x)}deg)` }); set(c.firstChild, { transform: `rotateY(${180 * f}deg)` }) })
-      const won = r.wins.filter((w, i) => w && flipped(i) >= .5).length, on = at(t, r.begin - 100, r.begin + 100), done = at(t, r.begin + n * 92 + 200, r.begin + n * 92 + 560)
+      const flipped = i => at(t, r.begin + i * pace, r.begin + i * pace + 260)
+      r.cards.forEach((c, i) => { const x = out(at(t, 750 + i * deal + k * 120, 1150 + i * deal + k * 120)), f = inout(flipped(i)); set(c, { opacity: (x > 0 ? 1 : 0) * fade, transform: `translate(${mix(520, 0, x)}px,${mix(-60, 0, x) - Math.sin(Math.PI * f) * 9}px) rotate(${mix(40, 0, x)}deg)` }); set(c.firstChild, { transform: `rotateY(${180 * f}deg)` }) })
+      const won = r.wins.filter((w, i) => w && flipped(i) >= .5).length, on = at(t, r.begin - 100, r.begin + 100), done = at(t, r.begin + n * pace + 200, r.begin + n * pace + 560)
       r.score.innerHTML = `${won}<span style="font-size:32px;opacity:.7;letter-spacing:0"> of ${n}</span>`
-      set(r.score, { opacity: on * fade, transform: `scale(${1 + Math.sin(Math.PI * done) * .16})`, transformOrigin: '100% 60%' })
+      set(r.score, { opacity: on * fade, transform: `scale(${1 + Math.sin(Math.PI * done) * (lines > 1 ? .05 : .16)})`, transformOrigin: '100% 60%' })
     })
   } }
 }

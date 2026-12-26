@@ -1,7 +1,7 @@
 export const meta = {
   name: 'manager-workers',
   description: 'Produce something that must follow many strict rules. A manager splits the task, three workers do their parts at the same time, and the manager checks everything against the rules. Input: {"task": "the task and all its rules"}',
-  whenToUse: 'The output must follow many strict rules that a script cannot check, and the work splits into independent parts. Otherwise use draft-and-fix, which is cheaper.',
+  whenToUse: 'The output must follow many strict rules that a script cannot check, and the work splits into independent parts. Otherwise use draft-and-fix, which is cheaper. Start it with the Workflow tool, not the Skill tool.',
   phases: [{ title: 'Plan' }, { title: 'Work' }, { title: 'Check and combine' }],
 }
 

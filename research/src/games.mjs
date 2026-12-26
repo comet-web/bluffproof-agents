@@ -57,7 +57,7 @@ Plain JavaScript, no imports. Do not hard-code the example grids. Reply with the
 }
 
 const name = arg('family'), family = families[name], [from, to = from] = arg('seeds', '1').split('-').map(Number)
-const agents = new Agents({ model: arg('model', 'haiku'), effort: arg('effort', 'low'), parallel: +arg('parallel', 10), maxUsd: +arg('max-usd', 0.5), timeout: +arg('timeout', 240) })
+const agents = new Agents({ server: arg('server'), model: arg('model', 'haiku'), effort: arg('effort', 'low'), parallel: +arg('parallel', 10), maxUsd: +arg('max-usd', 0.5), timeout: +arg('timeout', 240) })
 const out = join(root, arg('out', `data/games-${name}.jsonl`)), only = (arg('flows')?.split(',') ?? family.flows).filter(f => f !== 'none')
 const contract = JSON.parse(readFileSync(join(root, 'templates/contract.json'), 'utf8'))
 const { repair, ...freshStep } = flows['try-and-check'].steps[0]

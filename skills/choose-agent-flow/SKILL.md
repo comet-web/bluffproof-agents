@@ -19,13 +19,17 @@ If there is none, try to change the task until there is one. This often helps mo
 - Write a test that fails because of the bug before anyone fixes it.
 - Search small and extreme cases by computer before anyone writes a proof.
 
+Look at how much the check really covers. In a test, all 10 programs that were still wrong after try-and-check had passed the few examples they were checked with. If there are only a few, add cases first: the smallest, the largest, equal values, and cases that a second, slow and simple solution can confirm.
+
 Then write down the rules that nobody has said aloud, such as dark mode, empty input or 5,000 rows. Agents miss what the request leaves out, and so do the agents that review them.
 
 For websites, code, scientific tools, hard maths, data analysis, migrations, security and research, read the matching part of [references/playbooks.md](references/playbooks.md). It says what can judge each kind of work.
 
 ## 2. Pick the flow
 
-**First ask whether one agent can read everything.** A few files, or a few dozen pages, are not a reason for several agents. With all the facts, one agent solved 20 of 20 test problems, as good as a round table, for a quarter of the tokens. In that case, recommend one agent and say why, even if the user asked how to organise a team.
+**First ask whether one agent can read everything.** A few files, or a few dozen pages, are not a reason for several agents. With all the facts, one agent solved 61 of 64 test problems, about as many as a round table (62), for a quarter of the tokens. In that case, recommend one agent and say why, even if the user asked how to organise a team.
+
+**A small coding task with a check that you can run yourself needs no flow either.** Do it, run the check, and show the result. In a test with 50 such tasks, Claude Code alone and try-and-check each got 42 right, and the flow took twice as long.
 
 Otherwise, or when the result needs checking, take the first row that fits.
 
@@ -48,7 +52,7 @@ Every extra agent costs tokens. In Claude Code, each subagent used roughly 20,00
 
 **In Claude Code with workflows on**, run one of these:
 
-- `/bluffproof:try-and-check {"task": "...", "check": "npm test", "protect": ["test/a.test.js"]}` changes files in the project. `protect` is optional: if a listed file changes, the work cannot pass. Show the user the proof that comes back: the command, the exit code and the output.
+- `/bluffproof:try-and-check {"task": "...", "check": "npm test", "protect": ["test/a.test.js"]}` changes files in the project. `protect` is optional: if a listed file changes, the work cannot pass. Show the user the proof that comes back: the command, the exit code and the output. If a `dispute` comes back instead, the worker says that the check contradicts the task. Compare the two and let the user decide.
 - `/bluffproof:challenge {"task": "...", "work": "optional path of existing work to attack"}`
 - `/bluffproof:cross-check {"task": "..."}`
 - `/bluffproof:round-table {"task": "...", "sources": ["path/a.md", "path/b.md"]}` uses at most 12 reporting agents. `"agents"` changes that, and `"reporters": "haiku"` gives the reading to a cheaper model.

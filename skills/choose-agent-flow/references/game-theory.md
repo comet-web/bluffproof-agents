@@ -8,7 +8,7 @@ Game theory studies what players do when each one follows its own reward. Langua
 |---|---|---|---|
 | **Inspection game** | People follow a rule when somebody really checks | The worker never judges its own work. A real check does. | Tested here |
 | **Incomplete contracts** | What the contract leaves out, nobody has to deliver | Write down the unspoken rules before starting | Tested here on a few web pages, with a clear direction |
-| **Hidden information** | A group decides badly when facts stay with single members | Share the facts first, then decide | Tested here: 20 of 20 problems, against 9 of 20 with a vote |
+| **Hidden information** | A group decides badly when facts stay with single members | Share the facts first, then decide | Tested here: 62 of 64 problems, against 22 of 64 with a vote |
 | **Burden of proof** | A critic who is paid for complaints complains about everything | A challenger wins only with a concrete case | Tested here, with mixed results |
 | **Screening** | A cheap test can separate cases before you spend more | Switch to a stronger model when a check keeps failing | Tested here: the stronger model solved more, and trying the small one first saved almost nothing |
 | **Jury theorem** (Condorcet) | Voting helps only if voters are usually right and make different mistakes | Do not count votes from copies of one model as separate evidence | Partly tested here, and in [other research](https://arxiv.org/abs/2605.29800) |

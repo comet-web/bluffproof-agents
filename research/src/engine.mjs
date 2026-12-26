@@ -1,4 +1,5 @@
 // Runs a flow (flows/*.json) with small Claude agents that have no tools and no memory.
+// With `server`, the agents are a local model behind any OpenAI-compatible address, such as llama.cpp or Ollama.
 import { spawn } from 'node:child_process'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -15,8 +16,8 @@ const SYSTEM = {
 }
 
 export class Agents {
-  constructor({ model = 'haiku', effort = 'low', parallel = 8, maxUsd = 1, timeout = 90 } = {}) {
-    Object.assign(this, { model, effort, parallel, maxUsd, timeout, active: 0, queue: [], usd: 0, calls: 0 })
+  constructor({ model = 'haiku', effort = 'low', parallel = 8, maxUsd = 1, timeout = 90, server } = {}) {
+    Object.assign(this, { model, effort, parallel, maxUsd, timeout, server, active: 0, queue: [], usd: 0, calls: 0 })
     this.cwd = mkdtempSync(join(tmpdir(), 'agent-civ-'))   // empty folder, so no project files are picked up
   }
   async ask(kind, prompt) {
@@ -25,12 +26,20 @@ export class Agents {
     try {
       for (let attempt = 1; ; attempt++) {
         if (this.usd >= this.maxUsd) throw new Error(`Budget of $${this.maxUsd} reached`)
-        try { return await this.#call(kind, prompt) } catch (e) {
+        try { return await (this.server ? this.#local(kind, prompt) : this.#call(kind, prompt)) } catch (e) {
           if (attempt >= 3) throw e
           await new Promise(go => setTimeout(go, 1500 * attempt))
         }
       }
     } finally { this.active--; this.queue.shift()?.() }
+  }
+  async #local(kind, prompt) {
+    const started = Date.now(), seed = ++this.calls   // another seed for every call, so equal prompts can give different answers
+    const res = await fetch(`${this.server}/v1/chat/completions`, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(this.timeout * 1000),
+      body: JSON.stringify({ model: this.model, temperature: 0.7, seed, max_tokens: 3000, messages: [{ role: 'system', content: SYSTEM[kind] }, { role: 'user', content: prompt }] }) })
+    if (!res.ok) throw new Error(`${res.status} ${(await res.text()).slice(0, 200)}`)
+    const j = await res.json(), text = j.choices[0].message.content?.trim()
+    return { text: text || '(no answer)', usd: 0, ms: Date.now() - started, tokens: j.usage.prompt_tokens + j.usage.completion_tokens, outTokens: j.usage.completion_tokens, ...(j.choices[0].finish_reason === 'length' ? { cut: true } : {}) }
   }
   #call(kind, prompt) {
     return new Promise((done, fail) => {
@@ -57,13 +66,23 @@ export class Agents {
   }
 }
 
+const object = s => { try { const x = JSON.parse(s); return x && typeof x === 'object' ? x : null } catch { return null } }
+/** The JSON after the last "ANSWER:". Small models also write **ANSWER**: or leave the label out, so then the last JSON object counts. */
 export function parseAnswer(text) {
-  const tail = text.slice(text.lastIndexOf('ANSWER:') + (text.includes('ANSWER:') ? 7 : 0))
+  const label = [...text.matchAll(/ANS(?:WER)?\W*:/gi)].at(-1), tail = label ? text.slice(label.index) : ''
   const a = tail.indexOf('{'), b = tail.lastIndexOf('}')
-  if (a < 0 || b < a) return null
-  try { return JSON.parse(tail.slice(a, b + 1)) } catch { return null }
+  return (a >= 0 && b > a && object(tail.slice(a, b + 1))) || (text.match(/\{[^{}]*\}/g) ?? []).map(object).findLast(Boolean) || null
 }
-const parseVote = (text, n) => { const m = [...text.matchAll(/VOTE:\D*(\d+)/g)].at(-1); const v = m ? +m[1] : 0; return v >= 1 && v <= n ? v - 1 : null }
+/** The option a ballot names after its last "VOTE", by number or by its answer. Gives null if it names none. */
+export function parseVote(text, options) {
+  const at = [...text.matchAll(/\bvote\b/gi)].at(-1)
+  if (!at) return null
+  const tail = text.slice(at.index + 4), pick = m => m && +m[1] >= 1 && +m[1] <= options.length ? +m[1] - 1 : null
+  const direct = pick(tail.match(/^(?:\W|option|proposal|number|for)*(\d+)\b/i))
+  if (direct !== null) return direct
+  const said = tail.toLowerCase(), named = options.findIndex(o => Object.values(parseAnswer(o) ?? {}).some(v => typeof v === 'string' && v && said.includes(v.toLowerCase())))
+  return named >= 0 ? named : pick(tail.match(/(\d+)/))
+}
 const clip = (s, max = 1500) => s.length > max ? s.slice(0, max) + ' [cut]' : s
 
 /** Runs one flow on one task. `earlier` holds other civilizations' answers, used by the council. */
@@ -80,16 +99,16 @@ export async function runFlow(agents, flow, task, seed, earlier = {}) {
       const parts = [step.role.replaceAll('{n}', i + 1).replaceAll('{count}', count), `TASK\n${task.prompt}`]
       if (task.facts && step.allFacts) parts.push(...task.facts)
       else if (task.facts && !step.outsider) parts.push(task.facts[(member - 1) % task.facts.length])
-      let order = null
+      let order = null, options = null
       for (const id of step.sees ?? []) {
         let seen = done[id].map((o, k) => ({ ...o, k }))
-        if (step.kind === 'vote') { seen = shuffle(r, seen); order = seen.map(o => o.k) }   // hide who wrote what
+        if (step.kind === 'vote') { seen = shuffle(r, seen); order = seen.map(o => o.k); options = seen.map(o => o.text) }   // hide who wrote what
         parts.push(seen.map((o, k) => `${step.kind === 'vote' ? 'OPTION' : (o.label ?? id).toUpperCase()} ${o.label && step.kind !== 'vote' ? '' : k + 1}\n${clip(o.text, task.clip)}`).join('\n\n'))
       }
       if (step.relay && outputs.length) parts.push(`SHARED DRAFT SO FAR\n${clip(outputs.at(-1).text, task.clip)}`)
       const res = await agents.ask(step.kind, parts.join('\n\n'))
       log.push({ step: step.id, member, ...res })
-      const v = step.kind === 'vote' ? parseVote(res.text, order.length) : null
+      const v = step.kind === 'vote' ? parseVote(res.text, options) : null
       return { ...res, choice: v === null ? null : order[v] }
     }
     if (step.relay) for (let i = 0; i < count; i++) { outputs.push(await one(i)); ms += outputs.at(-1).ms }

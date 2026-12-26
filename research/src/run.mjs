@@ -17,7 +17,7 @@ const civilizations = load('flows'), all = [...civilizations, ...load('templates
 const wanted = arg('flows', civilizations.map(f => f.name).join(',')).split(',')
 const flows = all.filter(f => wanted.includes(f.name))
 const names = arg('tasks', Object.keys(own).join(',')).split(',')
-const agents = new Agents({ model: arg('model', 'haiku'), effort: arg('effort', 'low'), parallel: +arg('parallel', 8), maxUsd: +arg('max-usd', 1), timeout: +arg('timeout', 90) })
+const agents = new Agents({ server: arg('server'), model: arg('model', 'haiku'), effort: arg('effort', 'low'), parallel: +arg('parallel', 8), maxUsd: +arg('max-usd', 1), timeout: +arg('timeout', 90) })
 
 mkdirSync(dirname(out), { recursive: true })
 const finished = new Set(existsSync(out) ? readFileSync(out, 'utf8').trim().split('\n').filter(Boolean).map(l => { const j = JSON.parse(l); return `${j.task}/${j.seed}/${j.flow}` }) : [])

@@ -16,6 +16,8 @@ export interface Step {
   tries?: number
   /** Added to every retry, together with the last answer and its problems. Without it, every try starts fresh. */
   repair?: string
+  /** Repeated at the very end of the prompt, because small models follow what they read last. */
+  last?: string
 }
 export interface Flow {
   name: string

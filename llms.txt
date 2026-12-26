@@ -2,7 +2,7 @@
 
 > Your AI agent says it is done. Click around. It was bluffing. Bluffproof Agents is a free plugin and agent skill that makes AI agents prove their work, for Claude Code, Cursor, Codex and Antigravity. It plans agent work so that a real check decides. It chooses between one agent and a team of subagents, names what should judge the result, and runs the multi-agent workflow that fits. Based on game theory and tested. Also a JavaScript library with no dependencies, and plain JSON flows.
 
-Short answer: start with one agent and a real check, such as tests or a browser, and hand back the exact problems until it passes (try-and-check). If the facts are split across sources that one agent cannot read together, use a round table: one agent per source reports facts, then one decides. This solved 20 of 20 test problems, and voting solved 9 of the same 20. If nothing can check the result, let an opponent look for a concrete mistake (challenge), or let two agents solve it without seeing each other (cross-check). If the model keeps failing, use a stronger model, not more agents.
+Short answer: start with one agent and a real check, such as tests or a browser, and hand back the exact problems until it passes (try-and-check). If the facts are split across sources that one agent cannot read together, use a round table: one agent per source reports facts, then one decides. This solved 62 of 64 test problems, and voting solved 22 of the same 64. If nothing can check the result, let an opponent look for a concrete mistake (challenge), or let two agents solve it without seeing each other (cross-check). If the model keeps failing, use a stronger model, not more agents.
 
 Install:
 

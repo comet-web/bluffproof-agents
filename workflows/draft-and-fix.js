@@ -1,7 +1,7 @@
 export const meta = {
   name: 'draft-and-fix',
   description: 'Produce something that must follow many strict rules. One subagent drafts, a second checks every rule and fixes the draft. Input: {"task": "the task and all its rules"}',
-  whenToUse: 'The output must follow many strict rules that a script cannot check. If a test or linter can check them, use that instead.',
+  whenToUse: 'The output must follow many strict rules that a script cannot check. If a test or linter can check them, use that instead. Start it with the Workflow tool, not the Skill tool.',
   phases: [{ title: 'Draft' }, { title: 'Fix' }],
 }
 

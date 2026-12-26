@@ -6,7 +6,7 @@
 
 Bluffproof Agents is a free plugin that **makes AI agents prove their work**, for Claude Code, Cursor, Codex and Antigravity. Tell it what you are working on. It tells you what should judge the result, whether one agent or a team of subagents should do the work, and what your request forgot to mention. Then it runs that multi-agent workflow for you.
 
-In a [small test](#does-it-work), 4 agents that voted solved 9 of 20 problems. When they shared their facts first, they solved 20 of 20.
+In a [public test](#does-it-work), agents that voted solved 22 of 64 problems. When the same agents shared their facts first, they solved 62.
 
 The idea comes from game theory. Agents that are judged by an opinion learn to sound right, so change the game: **let a real check decide, and only a right answer can win.**
 
@@ -82,16 +82,19 @@ The [playbooks](skills/choose-agent-flow/references/playbooks.md) explain each k
 
 ## Does it work?
 
-![Twenty problems, dealt as cards. Four agents that vote solve 9. The same agents, sharing their facts first, solve 20.](images/showdown.gif)
+![64 problems, dealt as cards. Agents that vote solve 22. The same agents, sharing their facts first, solve 62.](images/showdown.gif)
 
 | What was compared | Result |
 |---|---|
-| Four agents that each know a different fact: share the facts first, or vote? | Sharing first solved **20 of 20** problems. Voting solved **9 of 20**. |
+| Each agent knows only a part of the facts: share them first, or vote? | Sharing first solved **62 of 64** problems. Voting solved **22 of 64**. |
 | A puzzle is too hard for a small model: what helps? | A stronger model solved **16 of 20**. The small one solved **7 of 20**, and more tries did not help. |
 | Two agents solve a problem without seeing each other: can you trust it when they agree? | When they agreed, **26 of 27** answers were right. When they differed, **1 of 5**. |
+| A small model writes a program for a contest problem: does a check help? | **121 of 127** were right with a check and repairs, and **111 of 127** without. Nothing that worked was broken. |
 | A small web page fails a browser check: who can fix it? | With the browser's exact problems handed back, **6 of 6** were fixed. With a second agent's opinion, **0 of 6**, because that agent did not know the missing rules either. |
 
-Each comparison used the same problems on both sides, except the third, which looks at one set of answers. Each result has less than a 5% chance of being luck. Still, these are small tests, mostly with one small model (Claude Haiku 5.5), and no setup can promise a right answer. The [evidence page](skills/choose-agent-flow/references/evidence.md) has the details, the limits and the ideas that did not work. All scores are in [`research/`](research).
+Sharing facts first also won with three open models on a home computer: 53 against 25 of 65 problems with Qwen3 8B, 38 against 12 of 65 with Ministral 3 3B, and 18 against 4 of 20 with Granite 4.2 8B.
+
+Each comparison used the same problems on both sides, except the one about agreement, which looks at one set of answers. Each result has less than a 5% chance of being luck. Still, these are small tests, mostly with one small model (Claude Haiku 5.5), and no setup can promise a right answer. The [evidence page](skills/choose-agent-flow/references/evidence.md) has the details, the limits and the ideas that did not work. All scores are in [`research/`](research).
 
 ## Run a workflow directly
 
@@ -113,7 +116,9 @@ Only try-and-check changes files in your project. Its inspector runs your check 
 - **No exit code, no pass.** The inspector must hand over the command it ran, its exit code and the last lines it printed. You get them with the result. If your check is not a command, such as looking at a page, it must describe what it saw instead.
 - **Hands off the tests.** List your test files in `protect`, and `package.json` too if the check is an npm script that nobody should touch. They are fingerprinted before the work starts, and if one of them changes, the work cannot pass. This takes one extra small agent, and it uses `git hash-object`, so allow that command too.
 
-The workflow script enforces both rules, so they do not depend on an agent following an instruction. The inspector is still an agent that reports what it saw, so run the check once yourself before anything important. In the [JavaScript library](#use-it-from-javascript-with-any-model), your own code runs the check and no agent is involved.
+The workflow script enforces both rules, so they do not depend on an agent following an instruction. It also stops early when more tries cannot help: when the inspector reports that the check could not run, or when the worker says twice in a row that a test contradicts the task. Neither ever counts as a pass, and you get the reason.
+
+The inspector is still an agent that reports what it saw, so run the check once yourself before anything important. In the [JavaScript library](#use-it-from-javascript-with-any-model), your own code runs the check and no agent is involved.
 
 ### Limits on cost
 
@@ -148,11 +153,15 @@ For any other language, each workflow is a short JSON file in [`flows/`](flows):
 
 ### Why does my AI agent say it is done when the work is broken?
 
-Because it judges its own work. Let something else decide: a test, a browser, or a separate agent that runs the check. Also keep the tests off-limits to the agent that has to pass them.
+Because it judges its own work. In our test, a model that could not run its program called 10 of 21 wrong ones finished and correct. Let something else decide: a test, a browser, or a separate agent that runs the check. Also keep the tests off-limits to the agent that has to pass them, and give the check enough of them. All 10 programs that were still wrong after try-and-check had passed the few examples they were checked with.
 
 ### Should I use one agent or multiple subagents?
 
-Start with one agent and a real check. One agent that could read every fact also solved 20 of 20, for a quarter of the tokens. Use a team when no single agent can read everything, when nothing can check the result and a mistake would be costly, or when the work splits into independent parts.
+Start with one agent and a real check. One agent that could read every fact solved 61 of the 64 problems, about as many as the round table, for a quarter of the tokens. Use a team when no single agent can read everything, when nothing can check the result and a mistake would be costly, or when the work splits into independent parts.
+
+### Do I need this for small coding tasks?
+
+Usually not. We gave Claude Code 50 small coding tasks, with and without this plugin. It got 42 right both ways, and the plugin took twice as long. Once, the plugin even called a wrong program done, because the program had passed the only three examples there were. The plugin is worth its price when the facts are spread over more sources than one agent can read, or when you want the proof from someone other than the agent that did the work.
 
 ### Why does my agent team ignore a fact that one agent found?
 

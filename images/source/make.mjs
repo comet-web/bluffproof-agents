@@ -13,8 +13,10 @@ const names = args.filter(a => ['bluff', 'showdown', 'ask'].includes(a)), dir = 
 
 // The cards in "showdown" are the saved scores, one card per problem.
 const scores = file => readFileSync(join(here, '../../research/results', file), 'utf8').trim().split('\n').map(l => JSON.parse(l))
-const rows = names.length && !names.includes('showdown') ? [] : scores('same-problems.jsonl').filter(r => r.model === 'haiku')
-const wins = flow => rows.filter(r => r.flow === flow).sort((a, b) => a.seed - b.seed).map(r => r.score)
+const rows = names.length && !names.includes('showdown') ? [] : scores('more-models.jsonl').filter(r => r.test === 'facts' && r.model === 'haiku')
+// Only problems that both ways finished. The model refused one problem in the vote.
+const both = new Set(rows.filter(r => r.flow === 'vote' && rows.some(x => x.flow === 'round-table' && x.seed === r.seed)).map(r => r.seed))
+const wins = flow => rows.filter(r => r.flow === flow && both.has(r.seed)).sort((a, b) => a.seed - b.seed).map(r => r.score)
 const DATA = { vote: wins('vote'), table: wins('round-table'), note: 'Real scores from HiddenBench, a public test. Claude Haiku 5.5. The code and scores are in this repo.' }
 
 const browser = await openBrowser()

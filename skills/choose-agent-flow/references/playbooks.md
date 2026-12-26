@@ -39,6 +39,7 @@ Each playbook answers three questions: what can judge the result, which flow to 
 **Flow:** try-and-check.
 
 **Watch out for:**
+- Too few tests. Tested: all 10 programs that were still wrong after try-and-check had passed the 1 to 4 examples they were checked with. If the code has exact results, let another agent write a slow, simple second solution, and compare the two on many small inputs.
 - Tests written by the agent that wrote the code share its misunderstandings. Let another agent write them from the description alone, before the code exists.
 - An agent that must pass a test can weaken the test. Make tests off-limits, and look at the changes to test files.
 
@@ -103,6 +104,6 @@ Each playbook answers three questions: what can judge the result, which flow to 
 
 **Judge:** the sources themselves. Ask for the exact place each fact came from.
 
-**Flow:** one agent if it can read everything. Otherwise a round table. Tested: it solved 20 of 20 problems where the facts were split, and voting solved 3 of 12.
+**Flow:** one agent if it can read everything. Otherwise a round table. Tested: it solved 62 of 64 problems where the facts were split, and voting solved 22 of the same 64.
 
 **Watch out for:** a wrong or hostile source. Reports pass on what it says, so check doubtful sources first.

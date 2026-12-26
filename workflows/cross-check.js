@@ -1,7 +1,7 @@
 export const meta = {
   name: 'cross-check',
   description: 'Get one right answer when nothing can check it. Two subagents solve the task without seeing each other, and a third settles the exact point where they differ. Good for calculations, derivations and estimates. Input: {"task": "..."}',
-  whenToUse: 'There is one right answer, no test can check it, and a wrong answer is costly. If a test or tool can check it, use try-and-check.',
+  whenToUse: 'There is one right answer, no test can check it, and a wrong answer is costly. If a test or tool can check it, use try-and-check. Start it with the Workflow tool, not the Skill tool.',
   phases: [{ title: 'Solve separately' }, { title: 'Settle' }],
 }
 
